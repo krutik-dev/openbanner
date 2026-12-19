@@ -14,7 +14,7 @@
  * The site's address comes from SITE_URL, so a fork can deploy its own copy:
  *   SITE_URL=https://banners.example.com npm run build
  */
-import { readFile, rm, writeFile } from 'node:fs/promises'
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -24,7 +24,7 @@ const ssrEntry = `${root}dist-ssr/entry-server.js`
 const SITE_URL = (process.env.SITE_URL || 'https://openbanner.krutikpatel.dev').replace(/\/+$/, '')
 if (!/^https?:\/\/[^/]+$/.test(SITE_URL)) throw new Error(`SITE_URL must be an origin like https://example.com, got "${SITE_URL}"`)
 
-const { render, PAGE_META, EDITOR_TITLE, TEMPLATES, LINKEDIN_SPEC_URL, REPO_URL } = await import(ssrEntry)
+const { render, PAGE_META, EDITOR_TITLE, homeStructuredData, guideStructuredData } = await import(ssrEntry)
 
 const SITE_NAME = 'Openbanner'
 const OG_IMAGE = { url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: 'Openbanner: design your LinkedIn banner on a preview of your profile' }
@@ -35,6 +35,13 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quo
 const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 
 const template = await readFile(`${dist}index.html`, 'utf8')
+
+// Every page's text is set in Inter. Without a preload the browser finds the font
+// only after it has read the stylesheet, paints in a fallback first, and the
+// text moves when the font arrives. The file name carries a hash, so look it up.
+const interFont = (await readdir(`${dist}assets`)).find((name) => /^inter-latin-wght-normal-[\w-]+\.woff2$/.test(name))
+if (!interFont) throw new Error('prerender: the Inter latin font is missing from dist/assets, so it cannot be preloaded')
+const fontPreload = `<link rel="preload" href="/assets/${interFont}" as="font" type="font/woff2" crossorigin />`
 
 /** Replaces exactly one match, or fails the build: a silent miss would ship a page with the wrong tags. */
 function replaceOnce(html, pattern, replacement, what) {
@@ -47,7 +54,7 @@ function page({ title, description, head = [], body = '', scripts = true }) {
   let html = template
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`, '<title>')
   html = replaceOnce(html, /<meta\s+name="description"[\s\S]*?\/?>/, `<meta name="description" content="${escape(description)}" />`, 'meta description')
-  html = replaceOnce(html, /<\/head>/, `  ${head.join('\n    ')}\n  </head>`, '</head>')
+  html = replaceOnce(html, /<\/head>/, `  ${[fontPreload, ...head].join('\n    ')}\n  </head>`, '</head>')
   html = replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`, 'root element')
   if (!scripts) {
     html = html.replace(/\s*<script type="module"[^>]*><\/script>/g, '').replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
@@ -82,60 +89,10 @@ function indexable(key, { type, structuredData } = {}) {
   })
 }
 
-const website = { '@type': 'WebSite', '@id': `${url('/')}#website`, name: SITE_NAME, url: url('/'), inLanguage: 'en' }
-
 const files = {
-  'index.html': indexable('home', {
-    structuredData: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        website,
-        {
-          // No rating or review exists, so Google shows no Software App rich result;
-          // this only describes what the site is. Never add made-up ratings.
-          '@type': 'WebApplication',
-          '@id': `${url('/')}#app`,
-          name: SITE_NAME,
-          url: url('/'),
-          description: PAGE_META.home.description,
-          applicationCategory: 'DesignApplication',
-          operatingSystem: 'Any',
-          browserRequirements: 'Requires JavaScript and a modern web browser',
-          isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          license: 'https://opensource.org/licenses/MIT',
-          sameAs: [REPO_URL],
-          image: OG_IMAGE.url,
-          featureList: [
-            'Preview the banner on a LinkedIn profile, on desktop and mobile',
-            'Warns when text is hidden behind the profile photo',
-            `${TEMPLATES.length} templates`,
-            'Export PNG or JPG at 1584 × 396 or 3168 × 792',
-            'No account; designs stay in the browser',
-          ],
-          isPartOf: { '@id': website['@id'] },
-        },
-      ],
-    },
-  }),
+  'index.html': indexable('home', { structuredData: homeStructuredData(SITE_URL) }),
   'templates.html': indexable('templates'),
-  'linkedin-banner-size.html': indexable('guide', {
-    type: 'article',
-    structuredData: {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: PAGE_META.guide.title,
-      description: PAGE_META.guide.description,
-      image: OG_IMAGE.url,
-      datePublished: '2026-12-13',
-      dateModified: PAGE_META.guide.updated,
-      author: { '@type': 'Organization', name: SITE_NAME, url: url('/') },
-      publisher: { '@type': 'Organization', name: SITE_NAME, url: url('/') },
-      mainEntityOfPage: url(PAGE_META.guide.path),
-      citation: LINKEDIN_SPEC_URL,
-      isPartOf: { '@id': website['@id'] },
-    },
-  }),
+  'linkedin-banner-size.html': indexable('guide', { type: 'article', structuredData: guideStructuredData(SITE_URL) }),
   // The editor is an app screen with nothing to index. No canonical: a canonical
   // pointing elsewhere alongside noindex sends mixed signals.
   'edit.html': page({

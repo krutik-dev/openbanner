@@ -7,9 +7,7 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { Tooltip } from 'radix-ui'
 import { Welcome, type Page } from '@/features/welcome/Welcome'
-import { BANNER } from '@/lib/constants'
 import { EDITOR_TITLE, PAGE_META } from '@/lib/seo'
-import { TEMPLATES } from '@/lib/templates'
 
 export function render(page: Page): string {
   return renderToString(
@@ -21,6 +19,5 @@ export function render(page: Page): string {
   )
 }
 
-export { BANNER, EDITOR_TITLE, PAGE_META, TEMPLATES }
-export { LINKEDIN_SPEC_URL } from '@/features/welcome/BannerSizeGuide'
-export { REPO_URL } from '@/features/welcome/shared'
+export { EDITOR_TITLE, PAGE_META }
+export { guideStructuredData, homeStructuredData } from '@/lib/structuredData'

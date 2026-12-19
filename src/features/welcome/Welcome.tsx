@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
+import { REPO_URL } from '@/lib/constants'
 import { isModifiedClick, navigate, routeOf } from '@/lib/route'
 import { PAGE_META } from '@/lib/seo'
-import { blankDoc, TEMPLATES } from '@/lib/templates'
-import { useEditor } from '@/store/editor'
+import { blankDoc, TEMPLATE_GROUPS, TEMPLATES } from '@/lib/templates'
 import { resumeEditing } from '@/store/persistence'
 import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
 import { AnnotatedProfile } from './AnnotatedProfile'
 import { BannerSizeGuide } from './BannerSizeGuide'
-import { Features, Privacy, TemplateStrip, TemplateTile } from './Sections'
-import { enterEditor, PageLink, REPO_URL } from './shared'
+import { Features, Privacy, Questions, TemplateStrip, TemplateTile } from './Sections'
+import { enterEditor, PageLink, StartButton, useHasDesign } from './shared'
 
 /** `notFound` is only ever rendered at build time, into the static 404 page. */
 export type Page = 'home' | 'templates' | 'guide' | 'notFound'
@@ -61,7 +61,7 @@ const navLink = 'rounded-lg px-3 py-2 transition-colors hover:bg-black/[0.04] ho
 
 function Header() {
   // Someone who came here from the editor gets a way straight back to their design.
-  const hasDesign = useEditor((s) => s.doc.elements.length > 0 || s.past.length > 0)
+  const hasDesign = useHasDesign()
   return (
     <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <PageLink to="home" aria-label="Openbanner home">
@@ -110,7 +110,13 @@ function Home({ onTemplates }: { onTemplates: () => void }) {
         <p className="mx-auto mt-6 max-w-[36rem] animate-rise text-[18px] leading-relaxed text-pretty text-muted [animation-delay:60ms]">
           A free banner maker that shows your design on a LinkedIn profile, so you can see what your photo covers before you upload it.
         </p>
-        <p className="mt-4 animate-rise text-[13px] text-subtle [animation-delay:100ms]">Free, no sign-up, and nothing leaves your browser.</p>
+        <div className="mt-7 flex animate-rise flex-wrap justify-center gap-3 [animation-delay:100ms]">
+          <StartButton className={primary} />
+          <a href="/templates" className={secondary} onClick={spa(onTemplates)}>
+            Browse templates
+          </a>
+        </div>
+        <p className="mt-4 animate-rise text-[13px] text-subtle [animation-delay:140ms]">Free, no sign-up, and nothing leaves your browser.</p>
       </section>
 
       <section aria-label="Try it" className="mt-[clamp(40px,7vh,72px)] animate-rise px-4 [animation-delay:160ms] sm:px-6">
@@ -122,22 +128,27 @@ function Home({ onTemplates }: { onTemplates: () => void }) {
 
       <Features />
       <Privacy />
+      <Questions />
 
       <section className="mx-auto max-w-3xl px-4 pt-28 text-center sm:px-6">
         <h2 className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-extrabold tracking-[-0.035em]">Ready when you are</h2>
         <p className="mt-3 text-[17px] text-muted">It takes about a minute to make a banner you'll keep.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <button type="button" className={primary} onClick={() => enterEditor(blankDoc())}>
-            Start designing <ArrowRight className="size-4" />
-          </button>
-          <button type="button" className={secondary} onClick={onTemplates}>
+          <StartButton className={primary} />
+          <a href="/templates" className={secondary} onClick={spa(onTemplates)}>
             Browse templates
-          </button>
+          </a>
         </div>
       </section>
     </>
   )
 }
+
+const blankTile =
+  'flex aspect-[1584/396] items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-black/15 text-sm font-semibold text-muted transition-colors group-hover:border-black/30 group-hover:text-fg group-focus-visible:border-accent'
+const groupTitle = 'text-[clamp(22px,2.6vw,28px)] leading-[1.2] font-extrabold tracking-[-0.025em]'
+const groupIntro = 'mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-muted'
+const templateGrid = 'mt-7 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3'
 
 function TemplatesPage() {
   const templates = useTemplateDocs(null)
@@ -147,7 +158,7 @@ function TemplatesPage() {
         <ArrowLeft className="size-4" /> Home
       </PageLink>
       <h1 className="mt-6 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">LinkedIn banner templates</h1>
-      <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-muted">
+      <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pretty text-muted">
         {TEMPLATES.length} free templates, each with placeholder text that is easy to replace and its text kept clear of your profile photo. Pick one to open it in
         the editor, then download it at LinkedIn's{' '}
         <PageLink to="guide" className="font-medium text-fg underline decoration-black/25 underline-offset-[3px] hover:decoration-black/60">
@@ -155,28 +166,51 @@ function TemplatesPage() {
         </PageLink>
         .
       </p>
-      <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        <li>
-          <button
-            type="button"
-            onClick={(e) => enterEditor(blankDoc(), { from: e.currentTarget.querySelector<HTMLElement>('[data-banner]') })}
-            className="group block w-full text-left outline-none"
-          >
-            <span
-              data-banner
-              className="flex aspect-[1584/396] items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-black/15 text-sm font-semibold text-muted transition-colors group-hover:border-black/30 group-hover:text-fg group-focus-visible:border-accent"
+      <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pretty text-muted">
+        A banner has room for one idea, so the templates are grouped by what a visitor reads first. Every colour, font and word can be changed once a template is
+        open, and the editor shows the result on a profile preview as you work.
+      </p>
+
+      {TEMPLATE_GROUPS.map((group) => (
+        <section key={group.lead} aria-labelledby={`templates-${group.lead}`} className="mt-14">
+          <h2 id={`templates-${group.lead}`} className={groupTitle}>
+            {group.title}
+          </h2>
+          <p className={groupIntro}>{group.intro}</p>
+          <ul className={templateGrid}>
+            {templates
+              .filter(({ template }) => template.lead === group.lead)
+              .map(({ template, doc }) => (
+                <li key={template.id}>
+                  <TemplateTile template={template} doc={doc} describe />
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+
+      <section aria-labelledby="templates-blank" className="mt-14">
+        <h2 id="templates-blank" className={groupTitle}>
+          Or start from a blank banner
+        </h2>
+        <p className={groupIntro}>
+          An empty 1584 × 396 canvas on the same profile preview, for when you already know what you want to make.
+        </p>
+        <ul className={templateGrid}>
+          <li>
+            <button
+              type="button"
+              onClick={(e) => enterEditor(blankDoc(), { from: e.currentTarget.querySelector<HTMLElement>('[data-banner]') })}
+              className="group block w-full text-left outline-none"
             >
-              <Plus className="size-4" /> Blank banner
-            </span>
-            <span className="mt-2 block text-[13px] font-medium text-muted group-hover:text-fg">Blank</span>
-          </button>
-        </li>
-        {templates.map(({ template, doc }) => (
-          <li key={template.id}>
-            <TemplateTile template={template} doc={doc} />
+              <span data-banner className={blankTile}>
+                <Plus className="size-4" /> Blank banner
+              </span>
+              <span className="mt-2 block text-[13px] font-medium text-muted group-hover:text-fg">Blank</span>
+            </button>
           </li>
-        ))}
-      </ul>
+        </ul>
+      </section>
     </section>
   )
 }
