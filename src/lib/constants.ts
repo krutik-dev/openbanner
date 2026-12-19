@@ -2,6 +2,12 @@ import type { Device } from './types'
 
 export const APP_NAME = 'Openbanner'
 
+/** The public source repository. */
+export const REPO_URL = 'https://github.com/krutik-patel-dev/openbanner'
+
+/** LinkedIn's own page for the cover image specification. */
+export const LINKEDIN_SPEC_URL = 'https://www.linkedin.com/help/linkedin/answer/a568217/add-or-change-the-background-photo-on-your-profile'
+
 /** LinkedIn's recommended personal banner size. */
 export const BANNER = { width: 1584, height: 396 } as const
 

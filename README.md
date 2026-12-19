@@ -9,7 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Krutik460/openbanner/actions/workflows/deploy.yml"><img src="https://github.com/Krutik460/openbanner/actions/workflows/deploy.yml/badge.svg" alt="CI status" /></a>
+  <strong><a href="https://openbanner.krutikpatel.dev">Open the app: openbanner.krutikpatel.dev</a></strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/krutik-patel-dev/openbanner/actions/workflows/deploy.yml"><img src="https://github.com/krutik-patel-dev/openbanner/actions/workflows/deploy.yml/badge.svg" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome" /></a>
 </p>
@@ -55,7 +59,7 @@ Most banner tools give you a blank 1584×396 rectangle. Openbanner puts that rec
 ### Run locally
 
 ```bash
-git clone https://github.com/Krutik460/openbanner.git
+git clone https://github.com/krutik-patel-dev/openbanner.git
 cd openbanner
 npm install
 npm run dev
@@ -99,7 +103,7 @@ Pasting an image from the clipboard adds it to the banner.
 
 Openbanner runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with static assets ([`wrangler.jsonc`](wrangler.jsonc)). The Vite build in `dist/` is served as static files and no server code runs at all, so nothing about a visitor ever reaches a server. Request logging is turned off.
 
-`npm run build` also prerenders each page ([`scripts/prerender.mjs`](scripts/prerender.mjs)): the home page, `/templates` and `/linkedin-banner-size` become static HTML with their own titles, canonical URLs, social preview tags and structured data, and the browser hydrates that HTML. The same step writes `sitemap.xml`, `robots.txt`, a `noindex` editor page and a real `404.html`. Page titles and descriptions live in [`src/lib/seo.ts`](src/lib/seo.ts). The site's address comes from the `SITE_URL` environment variable and defaults to `https://openbanner.krutikpatel.dev`.
+`npm run build` also prerenders each page ([`scripts/prerender.mjs`](scripts/prerender.mjs)): the home page, `/templates` and `/linkedin-banner-size` become static HTML with their own titles, canonical URLs, social preview tags and structured data, and the browser hydrates that HTML. The same step writes `sitemap.xml`, `robots.txt`, a `noindex` editor page and a real `404.html`. Page titles and descriptions live in [`src/lib/seo.ts`](src/lib/seo.ts), and the structured data in [`src/lib/structuredData.ts`](src/lib/structuredData.ts). The site's address comes from the `SITE_URL` environment variable and defaults to `https://openbanner.krutikpatel.dev`.
 
 ### Deploy your own
 
@@ -141,7 +145,7 @@ The profile photo positions in [`src/lib/constants.ts`](src/lib/constants.ts) ar
 
 Contributions are welcome, whether that is a bug report, a new template, a fix to the photo positions or a new feature. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
-Found a bug or have an idea? [Open an issue](https://github.com/Krutik460/openbanner/issues).
+Found a bug or have an idea? [Open an issue](https://github.com/krutik-patel-dev/openbanner/issues).
 
 ## License
 

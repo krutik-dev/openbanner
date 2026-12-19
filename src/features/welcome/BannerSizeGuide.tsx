@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { AVATAR, BANNER } from '@/lib/constants'
+import { ArrowUpRight } from 'lucide-react'
+import { AVATAR, BANNER, LINKEDIN_SPEC_URL, REPO_URL } from '@/lib/constants'
 import { PAGE_META } from '@/lib/seo'
-import { blankDoc, TEMPLATES } from '@/lib/templates'
-import { enterEditor, PageLink, REPO_URL } from './shared'
+import { TEMPLATES } from '@/lib/templates'
+import { PageLink, StartButton } from './shared'
 
-/** LinkedIn's own page for the cover image specification. */
-export const LINKEDIN_SPEC_URL = 'https://www.linkedin.com/help/linkedin/answer/a568217/add-or-change-the-background-photo-on-your-profile'
 const CONSTANTS_URL = `${REPO_URL}/blob/main/src/lib/constants.ts`
 
 /** Where each photo circle overlaps the banner, in banner pixels, derived from the measured positions. */
@@ -142,6 +140,11 @@ export function BannerSizeGuide() {
         banner's bottom-left corner and covers more of it on a phone than on a laptop.
       </p>
 
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <StartButton className={primary} />
+        <p className="text-[15px] text-muted">Openbanner shows where your photo sits on desktop and on mobile while you design. Free, no sign-up.</p>
+      </div>
+
       <nav aria-label="On this page" className="mt-8 rounded-2xl bg-black/[0.03] px-5 py-4 text-[15px]">
         <p className="font-semibold">On this page</p>
         <ul className="mt-2 grid gap-1.5 text-muted">
@@ -206,8 +209,8 @@ export function BannerSizeGuide() {
         </li>
       </ul>
       <P>
-        Keep the bottom-left corner for background only: a colour, a texture, the part of a photo that doesn't matter. If you design in Openbanner, the editor shows
-        both circles over your banner and tells you when text or an icon slips behind either one.
+        Keep the bottom-left corner for background only: a colour, a texture, the part of a photo that doesn't matter. If you design in Openbanner, the editor can show
+        both circles over your banner, and it tells you when text or an icon slips behind either one.
       </P>
 
       <H2 id="text-size">Text size that survives a phone screen</H2>
@@ -228,6 +231,7 @@ export function BannerSizeGuide() {
           <tbody>
             {[
               [32, 'Too small to read'],
+              [44, 'The smallest that still reads'],
               [48, 'Small, fine for a detail line'],
               [64, 'Comfortable'],
               [96, 'Easy, good for a headline'],
@@ -257,17 +261,17 @@ export function BannerSizeGuide() {
       </P>
 
       <H2 id="common-problems">Blurry, cropped or hidden: common problems</H2>
-      <h3 className="mt-6 text-[18px] font-semibold">My banner looks blurry</h3>
+      <h3 className="mt-6 text-[18px] font-semibold">Why does my LinkedIn banner look blurry?</h3>
       <P>
         Usually the image was smaller than {BANNER.width} × {BANNER.height} and LinkedIn stretched it, or a JPG was saved at low quality. Export at full size (or
         twice), and use PNG if the banner is mostly text.
       </P>
-      <h3 className="mt-6 text-[18px] font-semibold">Part of my image got cut off</h3>
+      <h3 className="mt-6 text-[18px] font-semibold">Why is part of my LinkedIn banner cut off?</h3>
       <P>
         The image is probably not 4:1. A banner has to be four times as wide as it is tall, so a photo straight from a camera (3:2 or 4:3) has to be cropped to a
         thin strip and loses most of its height. Design at {BANNER.width} × {BANNER.height} from the start.
       </P>
-      <h3 className="mt-6 text-[18px] font-semibold">My text is hidden behind my photo</h3>
+      <h3 className="mt-6 text-[18px] font-semibold">Why is my text hidden behind my profile photo?</h3>
       <P>
         The text is in the bottom-left corner. Move it right of about x {MOBILE.right}, and check the mobile layout, not only the desktop one.
       </P>
@@ -277,13 +281,11 @@ export function BannerSizeGuide() {
           Make one at the right size
         </h2>
         <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-[#3a4752]">
-          Openbanner is a free banner maker that shows your design on a LinkedIn profile, with both photo positions marked. Start blank or from one of{' '}
+          Openbanner is a free banner maker that shows your design on a LinkedIn profile and can mark both photo positions. Start blank or from one of{' '}
           {TEMPLATES.length} templates that already keep clear of the photo.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" className={primary} onClick={() => enterEditor(blankDoc())}>
-            Start designing <ArrowRight className="size-4" />
-          </button>
+          <StartButton className={primary} />
           <PageLink
             to="templates"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-white px-5 text-[15px] font-semibold text-fg shadow-[0_0_0_1px_rgb(0_0_0/0.12)] transition-colors hover:bg-white/80"

@@ -21,22 +21,25 @@ export const PAGE_META: Record<IndexablePage, PageMeta> = {
     title: 'Free LinkedIn banner maker with profile preview | Openbanner',
     description:
       'Design a LinkedIn banner on a preview of your own profile and see what your photo covers. Free, no sign-up, no watermark, and nothing leaves your browser.',
-    updated: '2026-12-13',
+    updated: '2026-12-19',
   },
   templates: {
     path: '/templates',
-    title: 'LinkedIn banner templates, free to edit | Openbanner',
+    title: `${TEMPLATES.length} free LinkedIn banner templates | Openbanner`,
     description: `${TEMPLATES.length} free LinkedIn banner templates you can edit on a preview of your profile. Replace the placeholder text and download a 1584 × 396 PNG or JPG.`,
-    updated: '2026-12-13',
+    updated: '2026-12-19',
   },
   guide: {
     path: '/linkedin-banner-size',
     title: 'LinkedIn banner size: 1584 × 396 px, safe zones and tips',
     description:
       "LinkedIn's banner size is 1584 × 396 pixels, JPG or PNG, under 8 MB. See where your profile photo covers it on desktop and mobile, and where text is safe.",
-    updated: '2026-12-13',
+    updated: '2026-12-19',
   },
 }
+
+/** The day the size guide was first published, as YYYY-MM-DD. It never changes; `updated` does. */
+export const GUIDE_PUBLISHED = '2026-12-13'
 
 /** The editor is an app screen, not a page worth a search result. */
 export const EDITOR_TITLE = 'Editor | Openbanner'

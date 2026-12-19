@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CircleUserRound, CloudOff, Code, Download, EyeOff, LayoutTemplate, Move, Shapes, UserRoundX } from 'lucide-react'
-import { AVATAR, BANNER } from '@/lib/constants'
+import { AVATAR, BANNER, REPO_URL } from '@/lib/constants'
 import { isModifiedClick } from '@/lib/route'
 import { FONTS } from '@/lib/fonts'
 import { instantiate, TEMPLATES, type Template } from '@/lib/templates'
 import type { Device } from '@/lib/types'
 import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
-import { BannerThumb, enterEditor, PageLink, REPO_URL } from './shared'
+import { BannerThumb, enterEditor, PageLink } from './shared'
 
 const inlineLink = 'font-medium text-fg underline decoration-black/25 underline-offset-[3px] transition-colors hover:decoration-black/60'
 
@@ -17,24 +17,41 @@ function openTemplate(template: Template, from: HTMLElement | null) {
   enterEditor(instantiate(template, null), { from })
 }
 
-/** One template as a clickable banner with its name underneath. */
-/** `hideNameOnPhone` keeps the landing strip short on phones, so the skeleton below it stays in view. */
-export function TemplateTile({ template, doc, hideNameOnPhone }: { template: Template; doc: ReturnType<typeof useTemplateDocs>[number]['doc']; hideNameOnPhone?: boolean }) {
+/**
+ * One template as a clickable banner with its name underneath.
+ * `hideNameOnPhone` keeps the landing strip short on phones, so the skeleton below it stays in view.
+ * `describe` adds the template's one-sentence description, for the templates page.
+ */
+export function TemplateTile({
+  template,
+  doc,
+  hideNameOnPhone,
+  describe,
+}: {
+  template: Template
+  doc: ReturnType<typeof useTemplateDocs>[number]['doc']
+  hideNameOnPhone?: boolean
+  describe?: boolean
+}) {
   return (
-    <button
-      type="button"
-      onClick={(e) => openTemplate(template, e.currentTarget.querySelector<HTMLElement>('[data-banner]'))}
-      className="group block w-full rounded-xl text-left outline-none"
-      aria-label={`Start with the ${template.name} template`}
-    >
-      <span data-banner className="block overflow-hidden rounded-[10px] shadow-[0_0_0_1px_rgb(0_0_0/0.07)] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_12px_24px_-12px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--color-accent)]">
-        <BannerThumb doc={doc} />
-      </span>
-      <span className={`mt-2 flex items-center justify-between text-[13px] font-medium text-muted group-hover:text-fg ${hideNameOnPhone ? 'max-sm:hidden' : ''}`}>
-        {template.name}
-        <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={(e) => openTemplate(template, e.currentTarget.querySelector<HTMLElement>('[data-banner]'))}
+        className="group block w-full rounded-xl text-left outline-none"
+        aria-label={`Start with the ${template.name} template`}
+      >
+        <span data-banner className="block overflow-hidden rounded-[10px] shadow-[0_0_0_1px_rgb(0_0_0/0.07)] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_12px_24px_-12px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--color-accent)]">
+          <BannerThumb doc={doc} />
+        </span>
+        <span className={`mt-2 flex items-center justify-between text-[13px] font-medium text-muted group-hover:text-fg ${hideNameOnPhone ? 'max-sm:hidden' : ''}`}>
+          {template.name}
+          <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+        </span>
+      </button>
+      {/* Outside the button, so the button's label stays short and this reads as ordinary text. */}
+      {describe && <p className="mt-1 text-[13px] leading-relaxed text-pretty text-muted">{template.description}</p>}
+    </>
   )
 }
 
@@ -173,6 +190,71 @@ const PROMISES = [
   { icon: EyeOff, title: 'No tracking', body: 'No analytics, no cookies, no third-party requests. Even the fonts are bundled.' },
   { icon: Code, title: 'Open source', body: 'MIT licensed. Read the code, host your own copy, or help make it better.' },
 ]
+
+/**
+ * The questions people ask before trying a free tool, as plain headings and text.
+ * Deliberately no FAQPage markup: Google no longer shows FAQ rich results (docs/SEO.md).
+ */
+const QUESTIONS: { q: string; a: ReactNode }[] = [
+  {
+    q: 'What is Openbanner?',
+    a: (
+      <>
+        Openbanner is a free, open-source LinkedIn banner maker. Instead of a blank {BANNER.width} × {BANNER.height} pixel canvas, it puts your banner on a preview of
+        your own LinkedIn profile, so you can see what your profile photo covers on desktop and on mobile before you upload it.
+      </>
+    ),
+  },
+  { q: 'Is it really free?', a: 'Yes. There is nothing to pay for, no watermark on what you download and no account to create.' },
+  {
+    q: 'Are my designs uploaded anywhere?',
+    a: 'No. Your designs, photos and profile details are saved in this browser only. Openbanner has no server code to send them to.',
+  },
+  {
+    q: 'What size does it export?',
+    a: (
+      <>
+        A PNG or JPG at{' '}
+        <PageLink to="guide" className={inlineLink}>
+          LinkedIn's banner size
+        </PageLink>
+        , {BANNER.width} × {BANNER.height} pixels, or at {BANNER.width * 2} × {BANNER.height * 2} for twice the resolution. The file is checked against LinkedIn's 8 MB
+        limit before you download it.
+      </>
+    ),
+  },
+  { q: 'Is Openbanner affiliated with LinkedIn?', a: 'No. It is an independent open-source project and is not endorsed by LinkedIn.' },
+  {
+    q: 'Can I read or change the code?',
+    a: (
+      <>
+        Yes. Openbanner is MIT licensed, and{' '}
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className={inlineLink}>
+          the source is on GitHub
+        </a>
+        . You can host your own copy.
+      </>
+    ),
+  },
+]
+
+export function Questions() {
+  return (
+    <section aria-labelledby="questions-title" className="mx-auto max-w-5xl px-4 pt-24 sm:px-6">
+      <h2 id="questions-title" className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-extrabold tracking-[-0.035em] text-balance">
+        Questions, answered
+      </h2>
+      <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        {QUESTIONS.map(({ q, a }) => (
+          <div key={q}>
+            <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{q}</h3>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-pretty text-muted">{a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export function Privacy() {
   return (

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { StaticBanner } from '@/canvas/StaticBanner'
 import { BANNER } from '@/lib/constants'
 import { isModifiedClick, navigate, pathOf, type Route } from '@/lib/route'
+import { blankDoc } from '@/lib/templates'
 import type { BannerDoc } from '@/lib/types'
-import { openInEditor } from '@/store/persistence'
+import { useEditor } from '@/store/editor'
+import { openInEditor, resumeEditing } from '@/store/persistence'
 import { requestProfileEdit } from '../editor/ProfileDetails'
-
-export const REPO_URL = 'https://github.com/Krutik460/openbanner'
 
 /**
  * A link to another page of the site. It is a real `<a href>`, so crawlers and
@@ -73,6 +74,23 @@ export function enterEditor(doc: BannerDoc, { from, editProfile }: { from?: HTML
 function onScreen(el: HTMLElement): boolean {
   const box = el.getBoundingClientRect()
   return box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth
+}
+
+/** True once the visitor has a design loaded: one they made earlier in this browser, or one they just left the editor with. */
+export const useHasDesign = () => useEditor((s) => s.doc.elements.length > 0 || s.past.length > 0)
+
+/**
+ * The main call to action. It opens a blank banner, except for someone who
+ * already has a design: opening a blank one would replace it, and nothing in
+ * the app brings an older design back, so for them it returns to that design.
+ */
+export function StartButton({ className }: { className: string }) {
+  const hasDesign = useHasDesign()
+  return (
+    <button type="button" className={className} onClick={() => (hasDesign ? resumeEditing() : enterEditor(blankDoc()))}>
+      {hasDesign ? 'Continue my design' : 'Start designing'} <ArrowRight className="size-4" />
+    </button>
+  )
 }
 
 /** A template rendered as a banner thumbnail that fills its container's width. */

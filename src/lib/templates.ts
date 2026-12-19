@@ -251,9 +251,34 @@ function row(labels: string[], x: number, y: number, maxWidth: number, style: Ro
   return out
 }
 
+/** What a visitor reads first on the template: the pitch (the first line of the headline), the name, or a fixed message. */
+export type TemplateLead = 'pitch' | 'name' | 'message'
+
+/** The templates page lists the templates under these headings, in this order. */
+export const TEMPLATE_GROUPS: { lead: TemplateLead; title: string; intro: string }[] = [
+  {
+    lead: 'pitch',
+    title: 'Lead with what you do',
+    intro: 'Your one-line pitch comes first and your name sits beside it in small type. A good fit when the name is already next to your photo and you want visitors to learn what you do at a glance.',
+  },
+  {
+    lead: 'name',
+    title: 'Lead with your name',
+    intro: 'Your name comes first and your pitch supports it. A good fit when you are building a personal brand, or when people look you up by name after meeting you.',
+  },
+  {
+    lead: 'message',
+    title: 'Say one specific thing',
+    intro: 'A fixed message does the talking, with your name or company underneath. Useful for a few weeks at a time, while you are hiring or want people to reach out.',
+  },
+]
+
 export interface Template {
   id: string
   name: string
+  lead: TemplateLead
+  /** One sentence on what the design looks like, shown on the templates page. Keep it true to the design. */
+  description: string
   build: (persona: Persona) => { background: Background; elements: BannerElement[] }
 }
 
@@ -261,6 +286,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'aurora',
     name: 'Aurora',
+    lead: 'pitch',
+    description: "Your one-line pitch in bold on a blue-to-violet gradient, with your name above it and your focus areas as tags below.",
     build: (p) => ({
       background: { fill: MESHES[0], pattern: { kind: 'noise', color: '#FFFFFF', opacity: 0.1, size: 1 } },
       elements: vstack(
@@ -275,6 +302,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'editorial',
     name: 'Editorial',
+    lead: 'pitch',
+    description: "A serif italic headline on warm paper, under a thin rule with your name and a red dot.",
     build: (p) => ({
       background: { fill: '#F2EDE3', pattern: { kind: 'noise', color: '#000000', opacity: 0.07, size: 1 } },
       elements: [
@@ -294,6 +323,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'signal',
     name: 'Signal',
+    lead: 'name',
+    description: "Your name in large type on black, with a lime circle in the corner and a small 'Hello, I'm' line.",
     build: (p) => ({
       background: { fill: '#0A0A0B', pattern: { kind: 'grid', color: '#FFFFFF', opacity: 0.07, size: 44 } },
       elements: [
@@ -310,6 +341,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'sunset',
     name: 'Sunset',
+    lead: 'pitch',
+    description: "A coral-to-violet gradient with your pitch in bold and your name signed underneath.",
     build: (p) => ({
       background: { fill: GRADIENTS[0], pattern: { kind: 'noise', color: '#FFFFFF', opacity: 0.12, size: 1 } },
       elements: [
@@ -325,6 +358,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'blueprint',
     name: 'Blueprint',
+    lead: 'name',
+    description: "Your name and pitch on deep blue, with a row for your email address and website.",
     build: (p) => ({
       background: { fill: GRADIENTS[1], pattern: { kind: 'dots', color: '#FFFFFF', opacity: 0.14, size: 26 } },
       elements: [
@@ -349,6 +384,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'frame',
     name: 'Frame',
+    lead: 'name',
+    description: "Your name in a classic serif, centred on off-white inside a thin black frame.",
     build: (p) => ({
       background: { fill: '#FAFAF7' },
       elements: [
@@ -364,6 +401,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'bauhaus',
     name: 'Bauhaus',
+    lead: 'pitch',
+    description: "Your pitch in bold capitals beside blocks of blue, orange, yellow and black shapes.",
     build: (p) => ({
       background: { fill: '#F4EFE6' },
       elements: [
@@ -383,6 +422,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'terminal',
     name: 'Terminal',
+    lead: 'name',
+    description: "A terminal window that prints your name and focus as command output, made for developers.",
     build: (p) => {
       const line = (text: string, y: number, fill: string) =>
         makeText({ text, x: 632, y, width: 860, fontFamily: F.mono, fontSize: 22, fontWeight: 500, lineHeight: 1.2, fill })
@@ -405,6 +446,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'pastel',
     name: 'Pastel',
+    lead: 'pitch',
+    description: "A soft pastel gradient with your pitch in dark purple and your focus areas beneath it.",
     build: (p) => ({
       background: { fill: MESHES[1], pattern: { kind: 'noise', color: '#000000', opacity: 0.06, size: 1 } },
       elements: vstack(
@@ -419,6 +462,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'forest',
     name: 'Forest',
+    lead: 'name',
+    description: "Your name in a warm serif on deep green, with a gold arch on the right.",
     build: (p) => ({
       background: { fill: GRADIENTS[2], pattern: { kind: 'noise', color: '#FFFFFF', opacity: 0.08, size: 1 } },
       elements: [
@@ -436,6 +481,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'hiring',
     name: 'Hiring',
+    lead: 'message',
+    description: "'We're hiring' in tall black capitals on lime, with a 'See open roles' label and a line about your team.",
     build: (p) => ({
       background: { fill: '#C8F24B' },
       elements: [
@@ -451,6 +498,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'noir',
     name: 'Noir',
+    lead: 'pitch',
+    description: "Your pitch in a large serif on charcoal, right-aligned, with your name in small capitals.",
     build: (p) => ({
       background: { fill: MESHES[7], pattern: { kind: 'noise', color: '#FFFFFF', opacity: 0.1, size: 1 } },
       elements: vstack([
@@ -462,6 +511,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'glow',
     name: 'Glow',
+    lead: 'name',
+    description: "Your name stacked in bold beside an orange glow on light grey, with your focus areas as tags below.",
     build: (p) => {
       const face: Face = { fontFamily: F.geist, fontWeight: 600, tracking: -0.05 }
       const x = 700
@@ -488,6 +539,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'midnight',
     name: 'Midnight',
+    lead: 'pitch',
+    description: "Your pitch in a fine serif, centred on a deep navy night sky.",
     build: (p) => ({
       background: {
         fill: mesh('#040A22', [0.68, 0.45, 0.42, '#173A8C'], [0.98, 0.0, 0.3, '#1E3FA0'], [0.2, 1.05, 0.38, '#0A1A52']),
@@ -505,6 +558,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'poster',
     name: 'Poster',
+    lead: 'name',
+    description: "Your name in heavy red capitals on white, like a poster headline, above a line of details.",
     build: (p) => {
       const face: Face = { fontFamily: F.archivo, fontWeight: 900, uppercase: true, tracking: -0.035 }
       const size = fitSize(nameLines(p.name), face, CONTENT_W, 156, 60)
@@ -525,6 +580,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'streak',
     name: 'Streak',
+    lead: 'pitch',
+    description: "Streaks of blue and orange light, with your pitch right-aligned in white.",
     build: (p) => ({
       background: {
         fill: {
@@ -546,6 +603,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'ribbon',
     name: 'Ribbon',
+    lead: 'name',
+    description: "Your name in widely spaced capitals on pale blush, beside a fine line-drawn ribbon.",
     build: (p) => {
       const face: Face = { fontFamily: F.cormorant, fontWeight: 500, uppercase: true, tracking: 0.16 }
       const size = fitSize([p.name], face, 640, 46, 26)
@@ -570,6 +629,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'evergreen',
     name: 'Evergreen',
+    lead: 'pitch',
+    description: "Your pitch in serif capitals, centred on dark green inside thin concentric rings.",
     build: (p) => {
       const cx = 1060
       const side = (text: string | undefined, align: 'left' | 'right') =>
@@ -596,6 +657,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'monogram',
     name: 'Monogram',
+    lead: 'name',
+    description: "Your initials in a flowing script between your first and last name, on plain white.",
     build: (p) => {
       const [first, ...rest] = p.name.split(/\s+/)
       const last = rest.join(' ')
@@ -631,6 +694,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'headline',
     name: 'Headline',
+    lead: 'pitch',
+    description: "Your pitch in tall condensed capitals on bright blue, with your name beneath it.",
     build: (p) => ({
       background: {
         fill: mesh('#0A3BD8', [0.95, 0.05, 0.42, '#7CC0FF'], [0.25, 1.05, 0.5, '#04187A'], [0.62, 0.55, 0.22, '#2C6BFF']),
@@ -648,6 +713,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'signature',
     name: 'Signature',
+    lead: 'name',
+    description: "Your name written like a signature on olive green, with your initials in a ring.",
     build: (p) => {
       const cream = '#F1EAD6'
       const face: Face = { fontFamily: F.script, fontWeight: 400 }
@@ -677,6 +744,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'haze',
     name: 'Haze',
+    lead: 'pitch',
+    description: "Your pitch in bold white on a soft blue haze, right-aligned.",
     build: (p) => ({
       background: {
         fill: mesh('#3A6BC6', [0.04, 0.0, 0.46, '#C9DCF7'], [0.3, 1.0, 0.3, '#E6EEFA'], [1.0, 0.9, 0.5, '#1F4CA8'], [0.78, 0.0, 0.3, '#4E80D6']),
@@ -691,6 +760,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'connect',
     name: 'Connect',
+    lead: 'message',
+    description: "'Let's connect' in spaced capitals on dark brown, under a handwritten 'hello'.",
     build: (p) => {
       const cx = 1060
       return {
@@ -710,6 +781,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'sticker',
     name: 'Sticker',
+    lead: 'name',
+    description: "Your name on a cream sticker over a pink wave pattern, with a slanted label for your pitch.",
     build: (p) => {
       const ink = '#151515'
       const face: Face = { fontFamily: F.bricolage, fontWeight: 800, tracking: -0.04 }
