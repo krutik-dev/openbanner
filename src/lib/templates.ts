@@ -15,7 +15,7 @@ export { personaOf, TEMPLATE_FONTS, type Template, type TemplateLead } from './t
  * are in `templateKit.ts`.
  */
 
-/** The templates page lists the templates under these headings, in this order. */
+/** The templates page lists the templates under these headings, in this order. A heading with no templates is left out. */
 export const TEMPLATE_GROUPS: { lead: TemplateLead; title: string; intro: string }[] = [
   {
     lead: 'pitch',
@@ -31,6 +31,12 @@ export const TEMPLATE_GROUPS: { lead: TemplateLead; title: string; intro: string
     lead: 'message',
     title: 'Say one specific thing',
     intro: 'A fixed message does the talking, with your name or company underneath. Useful for a few weeks at a time, while you are hiring or want people to reach out.',
+  },
+  {
+    // No general template is one of these, so this heading shows only once a set that has them is published.
+    lead: 'none',
+    title: 'Start with a background',
+    intro: 'No text at all: a gradient, a pattern or a few shapes. Add your own words in the editor, or use one as it is.',
   },
 ]
 

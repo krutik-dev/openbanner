@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
-import { BANNER, REPO_URL } from '@/lib/constants'
+import { REPO_URL } from '@/lib/constants'
 import { isLive } from '@/content/live'
 import { isModifiedClick, navigate, routeOf, setOf, setRoute } from '@/lib/route'
 import { metaOf, type IndexablePage } from '@/lib/seo'
-import { imageOf, setBySlug, SETS, TEMPLATES, templatesOf } from '@/lib/sets'
-import { blankDoc, GENERAL_TEMPLATES, TEMPLATE_GROUPS } from '@/lib/templates'
+import { headingOf, setBySlug, SETS, TEMPLATES } from '@/lib/sets'
+import { blankDoc, TEMPLATE_GROUPS } from '@/lib/templates'
 import { resumeEditing } from '@/store/persistence'
 import { AnnotatedProfile } from './AnnotatedProfile'
 import { BannerIdeas } from './BannerIdeas'
@@ -175,41 +175,16 @@ function TemplatesPage() {
         open, and the editor shows the result on a profile preview as you work.
       </p>
 
-      {SETS.length > 0 && (
-        <section aria-labelledby="templates-sets" className="mt-14">
-          <h2 id="templates-sets" className={groupTitle}>
-            Templates by profession and style
-          </h2>
-          <p className={groupIntro}>Sets made for one field or one look, each with placeholder text that fits it. Every design opens in the editor, and those with no placeholder text can also be downloaded as they are.</p>
-          <ul className={templateGrid}>
-            {SETS.map((set) => (
-              <li key={set.slug}>
-                <PageLink to={setRoute(set.slug)} className="group block rounded-xl outline-none">
-                  <span className="block overflow-hidden rounded-[10px] shadow-[0_0_0_1px_rgb(0_0_0/0.07)] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_12px_24px_-12px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--color-accent)]">
-                    <SetCover slug={set.slug} />
-                  </span>
-                  <span className="mt-2 flex items-center justify-between text-[15px] font-semibold text-fg">
-                    {set.name}
-                    <span className="text-[13px] font-medium text-muted">{templatesOf(set).length} designs</span>
-                  </span>
-                </PageLink>
-                <p className="mt-1 text-[13px] leading-relaxed text-pretty text-muted">{set.blurb}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {TEMPLATE_GROUPS.map((group) => (
+      {TEMPLATE_GROUPS.filter((group) => TEMPLATES.some((template) => template.lead === group.lead)).map((group) => (
         <section key={group.lead} aria-labelledby={`templates-${group.lead}`} className="mt-14">
           <h2 id={`templates-${group.lead}`} className={groupTitle}>
             {group.title}
           </h2>
           <p className={groupIntro}>{group.intro}</p>
           <ul className={templateGrid}>
-            {GENERAL_TEMPLATES.filter((template) => template.lead === group.lead).map((template) => (
+            {TEMPLATES.filter((template) => template.lead === group.lead).map((template) => (
               <li key={template.id}>
-                <TemplateTile template={template} describe download />
+                <TemplateTile template={template} describe />
               </li>
             ))}
           </ul>
@@ -242,13 +217,6 @@ function TemplatesPage() {
   )
 }
 
-/** The first template of a set, as the picture on its card. */
-function SetCover({ slug }: { slug: string }) {
-  const set = setBySlug(slug)!
-  const image = imageOf(templatesOf(set)[0])
-  return <img src={image.thumb} alt="" width={BANNER.width / 2} height={BANNER.height / 2} loading="lazy" decoding="async" className="block h-auto w-full" />
-}
-
 function NotFoundPage() {
   return (
     <section className="mx-auto max-w-2xl px-4 pt-[clamp(28px,8vh,96px)] text-center sm:px-6">
@@ -268,6 +236,11 @@ function NotFoundPage() {
 }
 
 const footerLink = 'transition-colors hover:text-fg'
+/** A set's heading without "LinkedIn", to match "Banner templates" beside it: "Minimalist banner templates". */
+const footerLabel = (heading: string) => {
+  const short = heading.replace(/LinkedIn /, '')
+  return short[0].toUpperCase() + short.slice(1)
+}
 
 export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -305,6 +278,11 @@ export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
           <PageLink to="templates" className={footerLink}>
             Banner templates
           </PageLink>
+          {SETS.map((set) => (
+            <PageLink key={set.slug} to={setRoute(set.slug)} className={footerLink}>
+              {footerLabel(headingOf(set))}
+            </PageLink>
+          ))}
           <PageLink to="guide" className={footerLink}>
             LinkedIn banner size
           </PageLink>

@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CircleUserRound, CloudOff, Code, Download, EyeOff, LayoutTemplate, Move, Shapes, UserRoundX } from 'lucide-react'
 import { AVATAR, BANNER, REPO_URL } from '@/lib/constants'
-import { isModifiedClick, setRoute } from '@/lib/route'
+import { isModifiedClick } from '@/lib/route'
 import { FONTS, loadFonts } from '@/lib/fonts'
-import { imageOf, SETS, TEMPLATES } from '@/lib/sets'
+import { imageOf, TEMPLATES } from '@/lib/sets'
 import { instantiate, TEMPLATE_FONTS, type Template } from '@/lib/templates'
 import type { Device } from '@/lib/types'
 import { enterEditor, PageLink } from './shared'
@@ -78,25 +78,6 @@ export function TemplateTile({
   )
 }
 
-/** Links to the published template sets, as a row of labels. Draws nothing until one is published. */
-export function SetLinks({ className = '' }: { className?: string }) {
-  if (SETS.length === 0) return null
-  return (
-    <ul className={`flex flex-wrap gap-2 ${className}`}>
-      {SETS.map((set) => (
-        <li key={set.slug}>
-          <PageLink
-            to={setRoute(set.slug)}
-            className="inline-flex h-8 items-center rounded-full bg-white px-3.5 text-[13px] font-medium text-muted shadow-[0_0_0_1px_rgb(0_0_0/0.1)] transition-colors hover:text-fg hover:shadow-[0_0_0_1px_rgb(0_0_0/0.25)]"
-          >
-            {set.name}
-          </PageLink>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 export function TemplateStrip({ onSeeAll }: { onSeeAll: () => void }) {
   useTemplateFonts()
   const featured = TEMPLATES.filter((template) => FEATURED.includes(template.id))
@@ -120,7 +101,6 @@ export function TemplateStrip({ onSeeAll }: { onSeeAll: () => void }) {
           </li>
         ))}
       </ul>
-      <SetLinks className="mt-4 justify-center" />
     </div>
   )
 }

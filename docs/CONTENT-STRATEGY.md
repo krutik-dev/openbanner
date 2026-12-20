@@ -50,7 +50,7 @@ The photo preview, no sign-up and open source have no measurable search volume. 
 | Page | Terms it owns | Change |
 |---|---|---|
 | `/` | linkedin banner maker, generator, creator; the brand | None now. It ranks last of the three in importance. |
-| `/templates` | linkedin banner templates (880), free linkedin banner (1,300); in time linkedin cover photo (8,100) and linkedin banner (18,100) | Becomes the hub: links to every set page, shows real images. |
+| `/templates` | linkedin banner templates (880), free linkedin banner (1,300); in time linkedin cover photo (8,100) and linkedin banner (18,100) | Keeps its layout. Shows real images, and gains the templates of each published set. |
 | `/linkedin-banner-size` | linkedin banner size (8,100), cover photo size (3,600), header size (880), company page size (390) | Small additions, listed under Guides. |
 
 ### New: template set pages
@@ -105,9 +105,9 @@ The set pages depend on three pieces of work in the app. None exist today.
 
 ## Links between pages
 
-- `/templates` links to every set page, by name, above the gallery.
+- The existing pages keep their layout (owner, 2026-12-19). `/templates` lists a published set's templates in its own groups, by what a visitor reads first, in the same tiles as the rest. It has no section about sets, and the home page has no set links.
+- The footer of every page links to each published set and guide. That is where the existing pages link to the new ones.
 - Every set page links back to `/templates`, to the size guide, and to two related sets (nursing to backgrounds and minimalist; tech to cyber security).
-- The home page links to three or four sets under "Start from a template".
 - The ideas page links to the set that fits each idea.
 - The size guide links to `/templates` and to the backgrounds page.
 

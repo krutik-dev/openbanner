@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { render } from './entry-server'
 import { LINKEDIN_PAGE_SPEC_URL, REPO_URL } from './lib/constants'
-import { ALL_SETS, headingOf, imageOf, SETS, templatesOf } from './lib/sets'
-import { GENERAL_TEMPLATES, TEMPLATE_GROUPS } from './lib/templates'
+import { ALL_SETS, headingOf, imageOf, SETS, TEMPLATES, templatesOf } from './lib/sets'
+import { TEMPLATE_GROUPS } from './lib/templates'
 
 /** The text a crawler that runs no JavaScript gets: tags stripped, entities decoded, React's comment markers removed. */
 const text = (html: string) =>
@@ -51,20 +51,28 @@ describe('the templates page as prerendered HTML', () => {
   const html = render('templates')
   const page = text(html)
 
-  it('describes every general template in words', () => {
-    for (const t of GENERAL_TEMPLATES) expect(page).toContain(t.description)
+  it('describes every published template in words', () => {
+    for (const t of TEMPLATES) expect(page).toContain(t.description)
   })
 
-  it('links to every published set, where the other templates are', () => {
-    for (const set of SETS) expect(html).toContain(`href="/templates/${set.slug}"`)
-    expect(count(html, 'href="/templates/')).toBe(SETS.length)
-  })
-
-  it('groups the templates under headings, each with its introduction', () => {
+  it('groups the templates under headings, each with its introduction, and leaves out a heading with no templates', () => {
     for (const g of TEMPLATE_GROUPS) {
-      expect(html).toMatch(new RegExp(`<h2[^>]*>${g.title}</h2>`))
-      expect(page).toContain(g.intro)
+      const used = TEMPLATES.some((t) => t.lead === g.lead)
+      expect(new RegExp(`<h2[^>]*>${g.title}</h2>`).test(html)).toBe(used)
+      expect(page.includes(g.intro)).toBe(used)
     }
+  })
+
+  it('keeps its own layout: the groups and the blank banner are its only sections, whatever is published', () => {
+    const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => m[1])
+    expect(headings).toEqual([...TEMPLATE_GROUPS.filter((g) => TEMPLATES.some((t) => t.lead === g.lead)).map((g) => g.title), 'Or start from a blank banner'])
+    expect(html).not.toContain('download=')
+  })
+
+  it('links to every published set from the footer', () => {
+    const footer = html.slice(html.indexOf('<footer'))
+    for (const set of SETS) expect(footer).toContain(`href="/templates/${set.slug}"`)
+    expect(count(html, 'href="/templates/')).toBe(SETS.length)
   })
 
   it('uses the other names people search for a banner by', () => {
@@ -129,9 +137,9 @@ describe('a template set as prerendered HTML', () => {
 })
 
 describe('the templates page and home page images', () => {
-  it('shows the general templates as images a crawler can index', () => {
+  it('shows every published template as an image a crawler can index', () => {
     const html = render('templates')
-    for (const t of GENERAL_TEMPLATES) expect(html).toContain(`src="${imageOf(t).thumb}"`)
+    for (const t of TEMPLATES) expect(html).toContain(`src="${imageOf(t).thumb}"`)
   })
 
   it('shows template images on the home page', () => {
