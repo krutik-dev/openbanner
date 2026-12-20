@@ -41,13 +41,9 @@ describe('TEMPLATES', () => {
     expect(new Set(descriptions).size).toBe(TEMPLATES.length)
   })
 
-  it('puts every template in exactly one group, and leaves no group empty', () => {
-    const grouped = TEMPLATE_GROUPS.flatMap((g) => TEMPLATES.filter((t) => t.lead === g.lead))
-    expect(grouped).toHaveLength(TEMPLATES.length)
-    for (const g of TEMPLATE_GROUPS) expect(TEMPLATES.some((t) => t.lead === g.lead)).toBe(true)
-  })
-
-  it('has general templates for every group but the text-free one, which only the sets fill', () => {
-    for (const g of TEMPLATE_GROUPS) expect(GENERAL_TEMPLATES.some((t) => t.lead === g.lead)).toBe(g.lead !== 'none')
+  it('puts every general template in exactly one group, and leaves no group empty', () => {
+    const grouped = TEMPLATE_GROUPS.flatMap((g) => GENERAL_TEMPLATES.filter((t) => t.lead === g.lead))
+    expect(grouped).toHaveLength(GENERAL_TEMPLATES.length)
+    for (const g of TEMPLATE_GROUPS) expect(GENERAL_TEMPLATES.some((t) => t.lead === g.lead)).toBe(true)
   })
 })

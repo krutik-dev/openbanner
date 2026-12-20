@@ -1,24 +1,27 @@
 import { isLive } from '@/content/live'
 
 /**
- * The app's addresses. The landing page, the templates page and the guides
- * each have a fixed address, and each template set lives at /templates/<slug>.
- * The editor lives at `/edit`, so browser Back leaves the editor for the page
- * the visitor came from. Each address is built into its own HTML file
- * (scripts/prerender.mjs), and any other path is a 404.
+ * The app's addresses. The landing page, the templates page and the editor are
+ * the app; everything written to be read is a guide. The guides are listed at
+ * /guides and live under it, each template set's guide at /guides/<slug>. The
+ * size guide keeps the address it was first published at. The editor lives at
+ * `/edit`, so browser Back leaves the editor for the page the visitor came
+ * from. Each address is built into its own HTML file (scripts/prerender.mjs),
+ * and any other path is a 404.
  *
- * The banner ideas guide, the image sizes guide and the template sets exist
- * only once they are published (src/content/live.ts).
+ * The banner ideas guide, the image sizes guide and the template set guides
+ * exist only once they are published (src/content/live.ts).
  */
-type FixedRoute = 'home' | 'templates' | 'guide' | 'ideas' | 'image-sizes' | 'editor'
+type FixedRoute = 'home' | 'templates' | 'guides' | 'guide' | 'ideas' | 'image-sizes' | 'editor'
 export type Route = FixedRoute | `set:${string}`
 
 const PATHS: Record<FixedRoute, string> = {
   home: '/',
   templates: '/templates',
+  guides: '/guides',
   guide: '/linkedin-banner-size',
-  ideas: '/linkedin-banner-ideas',
-  'image-sizes': '/linkedin-image-sizes',
+  ideas: '/guides/linkedin-banner-ideas',
+  'image-sizes': '/guides/linkedin-image-sizes',
   editor: '/edit',
 }
 
@@ -30,15 +33,14 @@ export const setOf = (route: string): string | undefined => (route.startsWith('s
 
 export function routeOf(path: string = location.pathname): Route {
   const clean = path.replace(/\/+$/, '') || '/'
-  const set = clean.match(/^\/templates\/([a-z0-9-]+)$/)?.[1]
-  if (set) return isLive(set) ? setRoute(set) : 'home'
   for (const route of Object.keys(PATHS) as FixedRoute[]) if (PATHS[route] === clean && (!GATED.has(route) || isLive(route))) return route
-  return 'home'
+  const set = clean.match(/^\/guides\/([a-z0-9-]+)$/)?.[1]
+  return set && isLive(set) ? setRoute(set) : 'home'
 }
 
 export function pathOf(route: Route): string {
   const set = setOf(route)
-  return set ? `/templates/${set}` : PATHS[route as FixedRoute]
+  return set ? `/guides/${set}` : PATHS[route as FixedRoute]
 }
 
 /** Puts `route` in the address bar. Does nothing if it is already there, so repeated clicks don't pile up Back steps. */

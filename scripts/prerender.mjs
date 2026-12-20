@@ -7,7 +7,8 @@
  *   dist/index.html                  /                       prerendered, indexable
  *   dist/templates.html              /templates              prerendered, indexable
  *   dist/linkedin-banner-size.html   /linkedin-banner-size   prerendered, indexable
- *   dist/templates/<set>.html        /templates/<set>        prerendered, indexable: one per published template set
+ *   dist/guides.html                 /guides                 prerendered, indexable
+ *   dist/guides/<guide>.html         /guides/<guide>         prerendered, indexable: one per published guide
  *   dist/edit.html                   /edit                   app shell, noindex
  *   dist/404.html                    anything else           static, no JavaScript, noindex
  *   dist/sitemap.xml, dist/robots.txt

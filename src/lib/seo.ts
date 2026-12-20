@@ -7,8 +7,8 @@ import { headingOf, setBySlug, SETS, TEMPLATES, templatesOf, type TemplateSet } 
  * prerender step (scripts/prerender.mjs) writes these into each page's static
  * HTML; the app uses the titles when it switches pages in the browser.
  */
-export type FixedPage = 'home' | 'templates' | 'guide' | 'ideas' | 'image-sizes'
-/** A fixed page, or a template set as `set:<slug>`. */
+export type FixedPage = 'home' | 'templates' | 'guides' | 'guide' | 'ideas' | 'image-sizes'
+/** A fixed page, or a template set's guide as `set:<slug>`. */
 export type IndexablePage = FixedPage | `set:${string}`
 
 export interface PageMeta {
@@ -33,6 +33,13 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
     description: `${TEMPLATES.length} free LinkedIn banner and cover photo templates to edit on a preview of your profile. Replace the placeholder text and download a 1584 × 396 PNG or JPG.`,
     updated: '2026-12-19',
   },
+  guides: {
+    path: '/guides',
+    title: 'LinkedIn banner guides: sizes and templates | Openbanner',
+    description:
+      'Guides to making a LinkedIn banner: the exact size and what your photo covers, and templates for one profession or style, each free to open and edit.',
+    updated: '2026-12-19',
+  },
   guide: {
     path: '/linkedin-banner-size',
     title: 'LinkedIn banner and cover photo size: 1584 × 396 pixels',
@@ -42,7 +49,7 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
   },
   // Not published until 'ideas' is in src/content/live.ts.
   ideas: {
-    path: '/linkedin-banner-ideas',
+    path: '/guides/linkedin-banner-ideas',
     title: 'LinkedIn banner ideas: what to put on yours, with examples',
     description:
       'LinkedIn banner ideas for any profession: what to put on your banner, what to leave off, and an example of each that you can open and edit for free.',
@@ -50,7 +57,7 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
   },
   // Not published until 'image-sizes' is in src/content/live.ts.
   'image-sizes': {
-    path: '/linkedin-image-sizes',
+    path: '/guides/linkedin-image-sizes',
     title: 'LinkedIn image sizes: banner, post, photo and page sizes',
     description:
       'LinkedIn image sizes in one table: profile photo, banner, post, article cover, company page and ad sizes, each read from LinkedIn Help with the date checked.',
@@ -87,9 +94,10 @@ export function publishedPages(): IndexablePage[] {
   return [
     'home',
     'templates',
-    ...SETS.map((set) => setRoute(set.slug) as IndexablePage),
+    'guides',
     'guide',
     ...(['ideas', 'image-sizes'] as const).filter((page) => isLive(page)),
+    ...SETS.map((set) => setRoute(set.slug) as IndexablePage),
   ]
 }
 

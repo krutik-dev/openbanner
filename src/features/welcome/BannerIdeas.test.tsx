@@ -72,11 +72,10 @@ describe('the banner ideas guide as prerendered HTML', () => {
   })
 
   it('links only to pages that are published', () => {
-    const always = new Set(['/', '/templates', '/linkedin-banner-size'])
+    const always = new Set(['/', '/templates', '/guides', '/linkedin-banner-size'])
     const links = all(html, /href="(\/[^"]*)"/g).filter((href) => !always.has(href))
     for (const href of links) {
-      const set = href.match(/^\/templates\/([a-z0-9-]+)$/)?.[1]
-      const key = set ?? { '/linkedin-banner-ideas': 'ideas', '/linkedin-image-sizes': 'image-sizes' }[href]
+      const key = { '/guides/linkedin-banner-ideas': 'ideas', '/guides/linkedin-image-sizes': 'image-sizes' }[href] ?? href.match(/^\/guides\/([a-z0-9-]+)$/)?.[1]
       expect(key, `${href} is not a page of the site`).toBeDefined()
       expect(isLive(key!), `${href} is not published`).toBe(true)
     }

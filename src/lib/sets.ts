@@ -6,12 +6,13 @@ import { GENERAL_TEMPLATES } from './templates'
 
 /**
  * A template set: templates made for one group of people (a profession) or in
- * one style, with a page of its own at /templates/<slug>. Each set is one file
- * in src/content/sets, picked up from there by name. It is published by adding
- * its slug to src/content/live.ts.
+ * one style. Its templates are part of the app as soon as the set is written:
+ * they are on the templates page and in the editor. Its words are a guide at
+ * /guides/<slug>, which is published by adding the slug to src/content/live.ts.
+ * Each set is one file in src/content/sets, picked up from there by name.
  */
 export interface TemplateSet {
-  /** The last part of the address, /templates/<slug>, and the file's name. Lower case, words joined by hyphens. */
+  /** The last part of the guide's address, /guides/<slug>, and the file's name. Lower case, words joined by hyphens. */
   slug: string
   /** As it reads in "<name> LinkedIn banner templates": 'Nursing', 'Minimalist', 'Cyber security'. */
   name: string
@@ -24,7 +25,7 @@ export interface TemplateSet {
   noun?: string
   /** The search result's description: one or two sentences, 120 to 160 characters, with the main search term early. */
   description: string
-  /** One sentence for the set's card on /templates, 60 to 110 characters. */
+  /** One sentence for the guide's card on /guides, 60 to 110 characters. */
   blurb: string
   /** The date the page's content last changed, as YYYY-MM-DD. */
   updated: string
@@ -42,8 +43,22 @@ export interface TemplateSet {
 
 const files = import.meta.glob<{ default: TemplateSet }>('../content/sets/*.tsx', { eager: true })
 
-/** Listed in this order when everything is previewed; the published order comes from src/content/live.ts. */
-const ORDER = ['minimalist', 'backgrounds', 'nursing', 'tech', 'quotes', 'open-to-work', 'cyber-security', 'professional']
+/**
+ * The order of the sets on the templates page and in the editor: most searched
+ * first, by the monthly US searches for each set's main term (Google Ads,
+ * December 2026; the figures are in docs/CONTENT-STRATEGY.md). The order the
+ * published guides are listed in comes from src/content/live.ts.
+ */
+const ORDER = [
+  'backgrounds', // linkedin banner background, 5,400
+  'quotes', // linkedin banner quotes, 1,000
+  'professional', // professional linkedin banner, 880
+  'minimalist', // minimalist linkedin banner, 480
+  'nursing', // nursing linkedin banner, 320
+  'tech', // tech linkedin banner, 260; its other terms add more than open to work's
+  'open-to-work', // linkedin open to work banner, 260
+  'cyber-security', // cyber security linkedin banner, 210
+]
 const rank = (slug: string, order: readonly string[]) => (order.includes(slug) ? order.indexOf(slug) : order.length)
 
 /** Every set that has been written, published or not. */
@@ -51,7 +66,7 @@ export const ALL_SETS: TemplateSet[] = Object.values(files)
   .map((file) => file.default)
   .sort((a, b) => rank(a.slug, ORDER) - rank(b.slug, ORDER) || a.slug.localeCompare(b.slug))
 
-/** The published sets, in the order they are listed on the site. */
+/** The sets whose guide is published, in the order the guides are listed on the site. */
 export const SETS: TemplateSet[] = previewingAll ? ALL_SETS : ALL_SETS.filter((set) => isLive(set.slug)).sort((a, b) => rank(a.slug, LIVE) - rank(b.slug, LIVE))
 
 export const setBySlug = (slug: string): TemplateSet | undefined => ALL_SETS.find((set) => set.slug === slug)
@@ -68,8 +83,8 @@ export function templatesOf(set: TemplateSet): Template[] {
   return [...set.templates, ...included]
 }
 
-/** Every template a visitor can use: the general ones, then those of each published set. */
-export const TEMPLATES: Template[] = [...GENERAL_TEMPLATES, ...SETS.flatMap((set) => set.templates)]
+/** Every template a visitor can use: the general ones, then those of each set. */
+export const TEMPLATES: Template[] = [...GENERAL_TEMPLATES, ...ALL_SETS.flatMap((set) => set.templates)]
 
 export interface TemplateImage {
   /** The template drawn at 1584 × 396 with its placeholder text, as a JPG. */

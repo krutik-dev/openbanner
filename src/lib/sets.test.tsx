@@ -81,19 +81,20 @@ describe.each(ALL_SETS.map((set) => [set.slug, set] as const))('the %s set', (_s
 })
 
 describe('publishing', () => {
-  it('lists only published sets, and only their templates', () => {
+  it('lists only the sets whose guide is published, and every set\'s templates', () => {
     expect(SETS.map((set) => set.slug).sort()).toEqual(ALL_SETS.map((set) => set.slug).filter((slug) => LIVE.includes(slug)).sort())
-    expect(TEMPLATES).toHaveLength(GENERAL_TEMPLATES.length + SETS.flatMap((set) => set.templates).length)
+    expect(TEMPLATES).toHaveLength(GENERAL_TEMPLATES.length + ALL_SETS.flatMap((set) => set.templates).length)
   })
 
   it('has no address for a set or guide that is not published', () => {
-    for (const set of ALL_SETS) expect(routeOf(`/templates/${set.slug}`)).toBe(LIVE.includes(set.slug) ? `set:${set.slug}` : 'home')
-    expect(routeOf('/linkedin-banner-ideas')).toBe(LIVE.includes('ideas') ? 'ideas' : 'home')
-    expect(routeOf('/linkedin-image-sizes')).toBe(LIVE.includes('image-sizes') ? 'image-sizes' : 'home')
+    for (const set of ALL_SETS) expect(routeOf(`/guides/${set.slug}`)).toBe(LIVE.includes(set.slug) ? `set:${set.slug}` : 'home')
+    expect(routeOf('/guides/linkedin-banner-ideas')).toBe(LIVE.includes('ideas') ? 'ideas' : 'home')
+    expect(routeOf('/guides/linkedin-image-sizes')).toBe(LIVE.includes('image-sizes') ? 'image-sizes' : 'home')
+    expect(routeOf('/guides')).toBe('guides')
   })
 
-  it('always publishes the home page, the templates page and the size guide', () => {
-    expect(publishedPages()).toEqual(expect.arrayContaining(['home', 'templates', 'guide']))
+  it('always publishes the home page, the templates page, the guides page and the size guide', () => {
+    expect(publishedPages()).toEqual(expect.arrayContaining(['home', 'templates', 'guides', 'guide']))
   })
 
   it('names only pages that have been written', () => {
