@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
 import { REPO_URL } from '@/lib/constants'
-import { isModifiedClick, navigate, routeOf } from '@/lib/route'
-import { PAGE_META } from '@/lib/seo'
-import { blankDoc, TEMPLATE_GROUPS, TEMPLATES } from '@/lib/templates'
+import { isModifiedClick, navigate, routeOf, setOf } from '@/lib/route'
+import { metaOf, type IndexablePage } from '@/lib/seo'
+import { ALL_SETS, setBySlug, TEMPLATES } from '@/lib/sets'
+import { blankDoc, GENERAL_TEMPLATES, TEMPLATE_GROUPS } from '@/lib/templates'
 import { resumeEditing } from '@/store/persistence'
-import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
 import { AnnotatedProfile } from './AnnotatedProfile'
+import { BannerIdeas } from './BannerIdeas'
 import { BannerSizeGuide } from './BannerSizeGuide'
-import { Features, Privacy, Questions, TemplateStrip, TemplateTile } from './Sections'
+import { ImageSizes } from './ImageSizes'
+import { GuidesPage } from './GuidesPage'
+import { Features, Privacy, Questions, TemplateStrip, TemplateTile, useTemplateFonts } from './Sections'
+import { SetPage } from './SetPage'
 import { enterEditor, PageLink, StartButton, useHasDesign } from './shared'
 
 /** `notFound` is only ever rendered at build time, into the static 404 page. */
-export type Page = 'home' | 'templates' | 'guide' | 'notFound'
+export type Page = IndexablePage | 'notFound'
 
-const TITLES: Record<Exclude<Page, 'notFound'>, string> = { home: PAGE_META.home.title, templates: PAGE_META.templates.title, guide: PAGE_META.guide.title }
 const pageOf = (): Page => {
   const route = routeOf()
-  return route === 'templates' || route === 'guide' ? route : 'home'
+  return route === 'editor' ? 'home' : route
 }
 
 /**
- * The landing page, the templates page and the size guide, switched with the
+ * The landing page, the templates pages and the guides, switched with the
  * History API so Back works. `scroller` is the page's own scroll container,
  * reset on each switch. `initial` is given when rendering at build time, where
  * there is no address bar to read.
@@ -35,10 +38,11 @@ function usePage(scroller: RefObject<HTMLDivElement | null>, initial?: Page) {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => {
-    if (page !== 'notFound') document.title = TITLES[page]
+    const title = page === 'notFound' ? undefined : metaOf(page)?.title
+    if (title) document.title = title
     scroller.current?.scrollTo({ top: 0 })
   }, [page, scroller])
-  const go = (next: Exclude<Page, 'notFound'>) => {
+  const go = (next: IndexablePage) => {
     navigate(next)
     setPage(next)
   }
@@ -71,8 +75,8 @@ function Header() {
         <PageLink to="templates" className={navLink}>
           Templates
         </PageLink>
-        <PageLink to="guide" className={navLink}>
-          Size guide
+        <PageLink to="guides" className={navLink}>
+          Guides
         </PageLink>
         <a href={REPO_URL} target="_blank" rel="noreferrer" className={`flex items-center gap-1 ${navLink} max-sm:hidden`}>
           GitHub <ArrowUpRight className="size-3.5" />
@@ -144,73 +148,85 @@ function Home({ onTemplates }: { onTemplates: () => void }) {
   )
 }
 
-const blankTile =
-  'flex aspect-[1584/396] items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-black/15 text-sm font-semibold text-muted transition-colors group-hover:border-black/30 group-hover:text-fg group-focus-visible:border-accent'
-const groupTitle = 'text-[clamp(22px,2.6vw,28px)] leading-[1.2] font-extrabold tracking-[-0.025em]'
-const groupIntro = 'mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-muted'
-const templateGrid = 'mt-7 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3'
+const chip =
+  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] outline-none focus-visible:shadow-[0_0_0_2px_var(--color-accent)]'
+const chipOff = 'bg-white text-muted shadow-[0_0_0_1px_rgb(0_0_0/0.1)] hover:text-fg hover:shadow-[0_0_0_1px_rgb(0_0_0/0.25)]'
+const chipOn = 'bg-[#111] text-white'
 
+/** The label on a general group's filter. The group's full title is its heading. */
+const SHORT: Record<string, string> = { pitch: 'Pitch first', name: 'Name first', message: 'One message' }
+
+/** Every template in groups: the general ones by what a visitor reads first, then each set. */
+const GALLERY = [
+  ...TEMPLATE_GROUPS.map((group) => ({
+    id: group.lead as string,
+    label: SHORT[group.lead] ?? group.title,
+    title: group.title,
+    templates: GENERAL_TEMPLATES.filter((template) => template.lead === group.lead),
+  })),
+  ...ALL_SETS.map((set) => ({ id: set.slug, label: set.name, title: set.name, templates: set.templates })),
+]
+
+/**
+ * The templates page is part of the app: pictures to pick from and as few
+ * words as it can do with. What there is to read about a set is in its guide.
+ */
 function TemplatesPage() {
-  const templates = useTemplateDocs(null)
+  useTemplateFonts()
+  const [shown, setShown] = useState('all')
+  const groups = shown === 'all' ? GALLERY : GALLERY.filter((group) => group.id === shown)
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-      <PageLink to="home" className="flex w-fit items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
-        <ArrowLeft className="size-4" /> Home
-      </PageLink>
-      <h1 className="mt-6 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">LinkedIn banner templates</h1>
-      <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pretty text-muted">
-        {TEMPLATES.length} free templates, each with placeholder text that is easy to replace and its text kept clear of your profile photo. Pick one to open it in
-        the editor, then download it at LinkedIn's{' '}
-        <PageLink to="guide" className="font-medium text-fg underline decoration-black/25 underline-offset-[3px] hover:decoration-black/60">
-          1584 × 396 banner size
-        </PageLink>
-        .
-      </p>
-      <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pretty text-muted">
-        A banner has room for one idea, so the templates are grouped by what a visitor reads first. Every colour, font and word can be changed once a template is
-        open, and the editor shows the result on a profile preview as you work.
-      </p>
+    <section className="mx-auto max-w-6xl px-4 pt-[clamp(24px,5vh,56px)] sm:px-6">
+      <div className="text-center">
+        <h1 className="text-[clamp(34px,4.6vw,56px)] leading-[1.05] font-extrabold tracking-[-0.045em] text-balance">LinkedIn banner templates</h1>
+        <p className="mx-auto mt-4 max-w-[32rem] text-[17px] leading-relaxed text-pretty text-muted">
+          {TEMPLATES.length} free designs. Pick one and make it yours on a preview of your profile.
+        </p>
+      </div>
 
-      {TEMPLATE_GROUPS.map((group) => (
-        <section key={group.lead} aria-labelledby={`templates-${group.lead}`} className="mt-14">
-          <h2 id={`templates-${group.lead}`} className={groupTitle}>
+      <div
+        role="group"
+        aria-label="Show templates"
+        className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        <button type="button" aria-pressed={shown === 'all'} onClick={() => setShown('all')} className={`${chip} ${shown === 'all' ? chipOn : chipOff}`}>
+          All
+        </button>
+        {GALLERY.map((group) => (
+          <button
+            key={group.id}
+            type="button"
+            aria-pressed={shown === group.id}
+            onClick={() => setShown(group.id)}
+            className={`${chip} ${shown === group.id ? chipOn : chipOff}`}
+          >
+            {group.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => enterEditor(blankDoc())}
+          className={`${chip} border border-dashed border-black/20 text-muted hover:border-black/40 hover:text-fg`}
+        >
+          <Plus className="size-3.5" /> Blank banner
+        </button>
+      </div>
+
+      {groups.map((group, i) => (
+        <section key={group.id} aria-labelledby={`templates-${group.id}`} className={i === 0 ? 'mt-10' : 'mt-14'}>
+          <h2 id={`templates-${group.id}`} className="flex items-baseline gap-2 text-[15px] font-semibold">
             {group.title}
+            <span className="text-[13px] font-medium text-subtle">{group.templates.length}</span>
           </h2>
-          <p className={groupIntro}>{group.intro}</p>
-          <ul className={templateGrid}>
-            {templates
-              .filter(({ template }) => template.lead === group.lead)
-              .map(({ template, doc }) => (
-                <li key={template.id}>
-                  <TemplateTile template={template} doc={doc} describe />
-                </li>
-              ))}
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-3 xl:grid-cols-4">
+            {group.templates.map((template, n) => (
+              <li key={template.id}>
+                <TemplateTile template={template} eager={i === 0 && n < 8} />
+              </li>
+            ))}
           </ul>
         </section>
       ))}
-
-      <section aria-labelledby="templates-blank" className="mt-14">
-        <h2 id="templates-blank" className={groupTitle}>
-          Or start from a blank banner
-        </h2>
-        <p className={groupIntro}>
-          An empty 1584 × 396 canvas on the same profile preview, for when you already know what you want to make.
-        </p>
-        <ul className={templateGrid}>
-          <li>
-            <button
-              type="button"
-              onClick={(e) => enterEditor(blankDoc(), { from: e.currentTarget.querySelector<HTMLElement>('[data-banner]') })}
-              className="group block w-full text-left outline-none"
-            >
-              <span data-banner className={blankTile}>
-                <Plus className="size-4" /> Blank banner
-              </span>
-              <span className="mt-2 block text-[13px] font-medium text-muted group-hover:text-fg">Blank</span>
-            </button>
-          </li>
-        </ul>
-      </section>
     </section>
   )
 }
@@ -238,12 +254,25 @@ const footerLink = 'transition-colors hover:text-fg'
 export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
   const scroller = useRef<HTMLDivElement>(null)
   const [page, go] = usePage(scroller, initialPage)
-  const content = {
-    home: <Home onTemplates={() => go('templates')} />,
-    templates: <TemplatesPage />,
-    guide: <BannerSizeGuide />,
-    notFound: <NotFoundPage />,
-  }[page]
+  const set = setBySlug(setOf(page) ?? '')
+  const content = set ? (
+    // Keyed, so going from one set to another starts the page afresh.
+    <SetPage key={set.slug} set={set} />
+  ) : page === 'templates' ? (
+    <TemplatesPage />
+  ) : page === 'guides' ? (
+    <GuidesPage />
+  ) : page === 'guide' ? (
+    <BannerSizeGuide />
+  ) : page === 'ideas' ? (
+    <BannerIdeas />
+  ) : page === 'image-sizes' ? (
+    <ImageSizes />
+  ) : page === 'notFound' ? (
+    <NotFoundPage />
+  ) : (
+    <Home onTemplates={() => go('templates')} />
+  )
   return (
     <div ref={scroller} className="h-full overflow-y-auto bg-app">
       <Header />
@@ -262,6 +291,9 @@ export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
           </PageLink>
           <PageLink to="guide" className={footerLink}>
             LinkedIn banner size
+          </PageLink>
+          <PageLink to="guides" className={footerLink}>
+            Guides
           </PageLink>
           <a href={REPO_URL} target="_blank" rel="noreferrer" className={`flex items-center gap-1 ${footerLink}`}>
             GitHub <ArrowUpRight className="size-3.5" />

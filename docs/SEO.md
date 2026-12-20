@@ -1,6 +1,6 @@
 # SEO log
 
-What has been changed for search, why, and what to check next. Read this before changing titles, routing, `robots.txt` or the prerender step. Add to it when you do.
+What has been changed for search, why, and what to check next. The plan for new pages is in `docs/CONTENT-STRATEGY.md`. Read this before changing titles, routing, `robots.txt` or the prerender step. Add to it when you do.
 
 ## Stage
 
@@ -18,6 +18,37 @@ Observed on the live site, `https://openbanner.krutikpatel.dev`, before the firs
 - `http://` returned 200 instead of redirecting to `https://` (see open items).
 
 ## Changelog
+
+### 2026-12-19: the app and the guides kept apart
+
+The owner's decision after seeing the first version: the app stays clean, and text written for search lives in guides. This replaces what the entry below says about addresses and links.
+
+- **`/templates` is an app page again.** A heading, one sentence, filters, and every template as a picture with its name: all 67, whether or not a set's guide is published. The second intro paragraph, the group introductions and the per-template descriptions, added after the first audit and live for a few days, are gone from this page. The descriptions are still each image's alt text, and they are printed on the set guides.
+- **Guides have their own section.** `/guides` lists the published guides as cards, and "Guides" replaces "Size guide" in the header. A set's guide is at `/guides/<set>` (was `/templates/<set>`, never deployed). The unpublished ideas and image sizes guides moved to `/guides/linkedin-banner-ideas` and `/guides/linkedin-image-sizes`. The size guide stays at `/linkedin-banner-size`, the address Google has.
+- **Links.** The home page and `/templates` no longer link to individual guides; every page links to `/guides` from the header and footer.
+- **Types of banners.** `/guides` has two sections: "Types of banners" for the set guides, and "Size and planning" for the size guide and the other written guides.
+- **Each set guide is about its own type.** The shared "Choosing a banner" heading and the closing paragraph that five guides repeated are gone. Each guide's introduction has a heading of its own with the type's main term, and a section for the type's other terms: minimalist maps plain, simple and clean to designs and says how to keep a simple banner from looking empty; tech and cyber security choose and give example lines by role; nursing has a section for pharmacy, medical and other healthcare roles; backgrounds names its black, blue and abstract designs in full; quotes heads its advice with "motivational quotes".
+- **Cost to watch.** `/templates` had started to carry text for "linkedin banner templates" and "cover photo". If its impressions fall in Search Console after this deploys, the first thing to try is a short text block at the foot of the page, below the gallery.
+
+### 2026-12-19: template sets and guides written, minimalist published
+
+Carries out `docs/CONTENT-STRATEGY.md`. Each new page goes live when its key is added to `src/content/live.ts`. `/templates/minimalist` is the first: the sitemap now lists four pages, `/templates` and the home page link to it, and the `/templates` title counts its two new templates (26).
+
+- **Template pictures.** Every template is drawn to `public/banners` by `npm run render`: a 1584 × 396 JPG and a 792 × 198 WebP, named for what people search (`nursing-linkedin-banner-template-pulse.jpg`), with alt text from the template's description. The home page and `/templates` now show these pictures instead of canvases, so the site has images in its HTML for the first time. This is live with the next deploy, whatever is published.
+- **Template sets.** `/templates/<set>`, one file each in `src/content/sets`: minimalist (8 designs, 2 new), backgrounds (10), nursing (6), tech (6, 5 new), quotes (6), open-to-work (4), cyber-security (4), professional (6). 43 new templates. Each page has its own introduction, `CollectionPage` structured data listing its images, and links to two related sets, `/templates` and the size guide. A published set is linked from `/templates`, from the home page and from related sets, and its templates join the editor's list and the count in the `/templates` title.
+- **Download as is.** Templates with no placeholder text (the backgrounds, four quote layouts, one open-to-work design) have a link that saves the 1584 × 396 JPG.
+- **Guides.** `/linkedin-banner-ideas` (key `ideas`) and `/linkedin-image-sizes` (key `image-sizes`), and three additions to the size guide (key `size-guide-extras`): the Canva question, a transparent safe-zone overlay to download (`public/linkedin-banner-safe-zone-1584x396.png`, made by `scripts/render-safe-zone.mjs`), and how to check the photo positions.
+- **Sources.** Every figure in the image sizes guide was read from LinkedIn Help on 2026-12-19, and each row links to its page. The open-to-work page quotes LinkedIn Help's Open to Work article, read the same day. Of the 27 lines on the quotes page, 20 were written for the site and 7 are quotations from authors who died before 1911, each checked against the text of the work.
+
+### 2026-12-19: wording from measured keyword data
+
+Volumes were measured for the first time (see Keyword data). The pages said "banner" almost everywhere, while thousands of searches use other words for the same image.
+
+- **Other names for a banner.** "Cover photo" and "background photo" now appear on all three pages: in the home page's "What is Openbanner?" answer, the templates page introduction and description, and the guide's first paragraph.
+- **Guide title.** "LinkedIn banner and cover photo size: 1584 × 396 pixels" (was "LinkedIn banner size: 1584 × 396 px, safe zones and tips"). "Safe zone" has about 50 searches a month; "cover photo size" has 3,600. The description and the first H2 now say "dimensions", and the spec table's "Shape" row is "Aspect ratio".
+- **Company page section.** `#company-page` on the guide gives 1512 × 256 pixels, PNG or JPEG, 3 MB at most, read from LinkedIn Help on 2026-12-19 and linked. It is a section, not a page (same search intent as the guide).
+- **"Is Openbanner an AI banner generator?"** A seventh home page question. Most "generator" results are AI tools; the answer says plainly that this is an editor.
+- **Templates title unchanged.** Canva's "LinkedIn banner templates" page ranks first for "linkedin cover photo" without those words in its title, so Google already treats the names as one thing.
 
 ### 2026-12-19: first audit fixes
 
@@ -46,6 +77,38 @@ A full audit on 2026-12-19 scored the site 76/100 with nothing blocking indexing
 - **Titles.** The home title moved the search term first: "Free LinkedIn banner maker with profile preview | Openbanner" (was "Openbanner - free LinkedIn banner maker"). The templates page H1 is now "LinkedIn banner templates" (was "Templates").
 - **Caching.** `/assets/*` (hashed file names) are now cached for a year.
 
+## Keyword data (2026-12-19)
+
+US monthly searches from Google Ads, 12-month average to November 2026, for 110 terms. The full list is in `openbanner.krutikpatel.dev-audit/raw/keyword-volumes-2026-12-19.csv` (not in git). Google Ads gives close variants one shared number, so equal figures should not be added together.
+
+| Group | Terms | Searches a month |
+|---|---|---|
+| Head term | linkedin banner | 18,100 |
+| Size | linkedin banner size / dimensions | 8,100 |
+| Size, other words | linkedin cover photo size / cover image size | 3,600 |
+| Other names | linkedin cover photo | 8,100 |
+| | linkedin cover image, linkedin background banner | 5,400 each |
+| | linkedin background photo | 4,400 |
+| Free | free linkedin banner | 1,300 |
+| Ideas | linkedin banner ideas, best linkedin banners, linkedin banner quotes | 1,000 each |
+| Templates and styles | linkedin banner templates, professional linkedin banner | 880 each |
+| | minimalist linkedin banner | 480 |
+| Company pages | linkedin company page banner size | 390 |
+| Tool | linkedin banner generator / creator | 390 |
+| | linkedin banner maker | 210 |
+| By profession | nursing 320; tech, healthcare 260; cyber security 210; marketing, finance, engineering 140 | |
+| Differentiators | linkedin banner safe zone 50; preview 10; no sign up, no watermark, open source 0 | |
+
+What the live Google results for 20 of these terms showed on the same day:
+
+- A template gallery, Canva's, is first for 10 of the 20 terms. `/templates` matters more than the home page.
+- At least 16 of the 20 results pages show an image pack. The site has no indexable images (see the thumbnail item under Open items).
+- For "nursing linkedin banner" and "cyber security linkedin banner", every result is a stock-image site, Pinterest, a paid Etsy listing or TikTok.
+- Tool terms: Canva, Adobe, Figma and design.com hold the top four; small tools hold places five to eight.
+- Openbanner was in none of the 20.
+
+The differentiators (photo preview, no sign-up, open source) are reasons to choose Openbanner, not things people search for. Don't build pages around them.
+
 ## Decisions
 
 - **Prerender and hydrate rather than switch frameworks.** The app is a Vite SPA with three public pages. A small build step gets the SEO benefit without a framework migration. It hydrates instead of re-rendering so the landing page's entrance animation doesn't play twice. The app passes `prerendered` to `App` because zustand reports the store's initial state while hydrating (`screen: 'loading'`). Without that prop, React silently left an orphaned copy of the page. Don't remove it.
@@ -67,16 +130,18 @@ A full audit on 2026-12-19 scored the site 76/100 with nothing blocking indexing
 ## Open items and review dates
 
 - [ ] **Turn on "Always Use HTTPS"** for the zone in the Cloudflare dashboard (SSL/TLS → Edge Certificates). `http://` currently serves 200. This can't be set from the repository.
-- [ ] **Connect Google Search Console and Bing Webmaster Tools** (both free; verify with a DNS record) and submit `https://openbanner.krutikpatel.dev/sitemap.xml`. Every later decision is guesswork without query data.
+- [ ] **Search Console: finish the setup.** Google Search Console is connected and the sitemap is submitted and read (owner, 2026-12-19). Still to do: ask for indexing of the three pages with URL Inspection after each deploy that changes a title, and add Bing Webmaster Tools (it can import the site from Search Console).
 - [ ] **Validate after deploy:** run the guide and home page through the Rich Results Test, the home page through the Schema Markup Validator (site names aren't in the Rich Results Test), and the home URL through LinkedIn's Post Inspector to refresh any cached preview.
 - [ ] **Recheck indexing on 2027-01-10, 2027-02-07 and 2027-03-07** (about 4, 8 and 12 weeks after deploy): indexed pages, and impressions and clicks for "linkedin banner size" and "linkedin banner maker". Check Google's data-anomalies page before trusting a trend.
 - [ ] **Review the guide by 2027-06-13**, or sooner if LinkedIn changes its profile layout or the cover image spec. If `AVATAR` in `src/lib/constants.ts` changes, update `updated` for the guide in `src/lib/seo.ts`. `updated` is typed by hand for every page: change it whenever a page's content changes in a way a reader would notice.
 - [ ] **Cloudflare injects `agent:*` meta tags** (its AI Search "search for agents" feature) into every page. This is a zone setting. On 2026-12-19 the endpoint they point to, `/.well-known/search`, returned "No results found" for every query, while the tags tell AI agents to use it instead of reading the pages. Turn the feature off, or index the three pages and check a query returns the guide.
 - [ ] **Turn on HSTS** in Cloudflare (same panel as Always Use HTTPS) once the redirect is confirmed.
 - [ ] **Fill in the GitHub repository's description, website and topics.** All three were empty on 2026-12-19. `gh repo edit krutik-patel-dev/openbanner --description "Free, open-source LinkedIn banner maker that lets you design on a preview of your own profile. No account. MIT." --homepage "https://openbanner.krutikpatel.dev" --add-topic linkedin,linkedin-banner,banner-maker,open-source,react,vite,typescript`
-- [ ] **First links.** `krutikpatel.dev` has no DNS record, so nothing there links to this subdomain. A page on it, or a link from wherever your own site lives, is the cheapest first link. Another product called OpenBanner (openbanner.co, for Twitter banners) exists, so write "Openbanner, a LinkedIn banner maker" at first mention.
+- [ ] **First links.** A Product Hunt launch is planned (owner, 2026-12-19). Deploy any pending title changes first, so the first visitors and crawlers see the final pages. `krutikpatel.dev` has no DNS record, so nothing there links to this subdomain. A page on it, or a link from wherever your own site lives, is the cheapest first link. Another product called OpenBanner (openbanner.co, for Twitter banners) exists, so write "Openbanner, a LinkedIn banner maker" at first mention.
 - [ ] **Say how the photo positions were measured** (devices, date) in the guide. Other guides publish conflicting numbers; the method is what makes these worth citing.
 - [ ] **Privacy wording.** The site says "no third-party requests". The pages make none, but Cloudflare's Network Error Logging header lets a browser report failed connections to `a.nel.cloudflare.com`. Turn that off for the zone or narrow the wording.
-- [ ] **Speed, next step.** The home page loads the whole editor (about 325 KB compressed, with Konva) and about 20 font files, because template thumbnails are drawn as canvases after load. Rendering them to images at build time would let the landing pages ship without the editor. It also gives the site its first indexable images. This changes the build, so it is its own piece of work.
+- [ ] **Publish the written pages one at a time** (`src/content/live.ts`; the order and the checks are in `docs/CONTENT-STRATEGY.md`). On the day a page goes live, set its `updated` date (and for a guide, its date in `PUBLISHED` in `src/lib/seo.ts`), deploy, and ask for indexing in Search Console.
+- [ ] **Before publishing `size-guide-extras`:** the section on how the photo positions were measured only says what the repository records. Add the devices, the date and the method if you have them. Canva's pages refused automated reading, so the Canva answer names no preset; open Canva and add its preset's size if you want it.
+- [ ] **Speed, next step (half done).** Thumbnails are now pictures, but the landing pages still load the editor's code. The home page loads the whole editor (about 325 KB compressed, with Konva) and about 20 font files, because template thumbnails are drawn as canvases after load. Rendering them to images at build time would let the landing pages ship without the editor. It also gives the site its first indexable images. This changes the build, so it is its own piece of work.
 - [ ] **Page scroll.** The landing pages scroll inside an inner container (`Welcome.tsx`), not the document. Search engines still get all the text, but a phone's browser toolbar cannot collapse. Low priority.
-- [ ] **Next content, once Search Console has data:** candidates are a company page cover size and per-profession template pages. The audit's advice: add the company size as a section of the existing guide, not a new page (same search intent), and verify it with LinkedIn on the day it is published. On 2026-12-19 one LinkedIn Help page said 1512 × 256 and a search snippet for another said 4200 × 700. Build per-profession pages only where there is demand, and check each against the existing pages for duplicate intent first.
+- [ ] **Next content, after these.** The business-function sets in `docs/CONTENT-STRATEGY.md` (marketing, finance, HR and so on) are not written. Build only the ones Search Console shows impressions for.

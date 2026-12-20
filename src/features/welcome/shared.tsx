@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { flushSync } from 'react-dom'
-import { StaticBanner } from '@/canvas/StaticBanner'
-import { BANNER } from '@/lib/constants'
 import { isModifiedClick, navigate, pathOf, type Route } from '@/lib/route'
 import { blankDoc } from '@/lib/templates'
 import type { BannerDoc } from '@/lib/types'
@@ -90,15 +88,5 @@ export function StartButton({ className }: { className: string }) {
     <button type="button" className={className} onClick={() => (hasDesign ? resumeEditing() : enterEditor(blankDoc()))}>
       {hasDesign ? 'Continue my design' : 'Start designing'} <ArrowRight className="size-4" />
     </button>
-  )
-}
-
-/** A template rendered as a banner thumbnail that fills its container's width. */
-export function BannerThumb({ doc, className }: { doc: Pick<BannerDoc, 'background' | 'elements'>; className?: string }) {
-  const [ref, width] = useWidth<HTMLDivElement>()
-  return (
-    <div ref={ref} className={className} style={{ aspectRatio: `${BANNER.width} / ${BANNER.height}` }}>
-      {width > 0 && <StaticBanner doc={doc} width={width} />}
-    </div>
   )
 }

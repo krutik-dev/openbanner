@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { personaOf, TEMPLATE_GROUPS, TEMPLATES } from './templates'
+import { ALL_TEMPLATES as TEMPLATES } from './sets'
+import { GENERAL_TEMPLATES, personaOf, TEMPLATE_GROUPS } from './templates'
 
 describe('personaOf', () => {
   it('fills every slot with placeholder copy when there is no profile', () => {
@@ -40,9 +41,9 @@ describe('TEMPLATES', () => {
     expect(new Set(descriptions).size).toBe(TEMPLATES.length)
   })
 
-  it('puts every template in exactly one group, and leaves no group empty', () => {
-    const grouped = TEMPLATE_GROUPS.flatMap((g) => TEMPLATES.filter((t) => t.lead === g.lead))
-    expect(grouped).toHaveLength(TEMPLATES.length)
-    for (const g of TEMPLATE_GROUPS) expect(TEMPLATES.some((t) => t.lead === g.lead)).toBe(true)
+  it('puts every general template in exactly one group, and leaves no group empty', () => {
+    const grouped = TEMPLATE_GROUPS.flatMap((g) => GENERAL_TEMPLATES.filter((t) => t.lead === g.lead))
+    expect(grouped).toHaveLength(GENERAL_TEMPLATES.length)
+    for (const g of TEMPLATE_GROUPS) expect(GENERAL_TEMPLATES.some((t) => t.lead === g.lead)).toBe(true)
   })
 })

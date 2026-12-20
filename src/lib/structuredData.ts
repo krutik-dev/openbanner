@@ -1,6 +1,7 @@
-import { APP_NAME, LINKEDIN_SPEC_URL, REPO_URL } from './constants'
-import { GUIDE_PUBLISHED, PAGE_META } from './seo'
-import { TEMPLATES } from './templates'
+import { APP_NAME, BANNER, LINKEDIN_SPEC_URL, REPO_URL } from './constants'
+import { setOf } from './route'
+import { metaOf, PAGE_META, PUBLISHED, setMeta, type IndexablePage } from './seo'
+import { headingOf, imageOf, setBySlug, TEMPLATES, templatesOf, type TemplateSet } from './sets'
 
 /**
  * Schema.org descriptions of the site, written into each page's static HTML by
@@ -63,9 +64,13 @@ export function homeStructuredData(siteUrl: string) {
   }
 }
 
-export function guideStructuredData(siteUrl: string) {
+type Guide = keyof typeof PUBLISHED
+
+/** A guide, as an article. `citation` is the page its facts were read from. */
+function articleStructuredData(siteUrl: string, page: Guide, citation?: string) {
   const id = ids(siteUrl)
-  const pageUrl = `${siteUrl}${PAGE_META.guide.path}`
+  const meta = PAGE_META[page]
+  const pageUrl = `${siteUrl}${meta.path}`
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -74,19 +79,76 @@ export function guideStructuredData(siteUrl: string) {
         // Credited to the organisation. Add a named author only if a real person wrote or reviewed it.
         '@type': 'Article',
         '@id': `${pageUrl}#article`,
-        headline: PAGE_META.guide.title,
-        description: PAGE_META.guide.description,
+        headline: meta.title,
+        description: meta.description,
         image: [shareImage(siteUrl)],
-        datePublished: GUIDE_PUBLISHED,
-        dateModified: PAGE_META.guide.updated,
+        datePublished: PUBLISHED[page],
+        dateModified: meta.updated,
         inLanguage: 'en',
         author: { '@id': id.organization },
         publisher: { '@id': id.organization },
         mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
-        citation: LINKEDIN_SPEC_URL,
+        ...(citation ? { citation } : {}),
         // The WebSite node itself lives on the home page only, where Google reads the site name.
         isPartOf: { '@id': id.website },
       },
     ],
   }
 }
+
+export const guideStructuredData = (siteUrl: string) => articleStructuredData(siteUrl, 'guide', LINKEDIN_SPEC_URL)
+
+/** A template set, as a page that collects its templates' images. */
+export function setStructuredData(siteUrl: string, set: TemplateSet) {
+  const id = ids(siteUrl)
+  const meta = setMeta(set)
+  const pageUrl = `${siteUrl}${meta.path}`
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organization(siteUrl),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${pageUrl}#page`,
+        name: headingOf(set),
+        description: meta.description,
+        url: pageUrl,
+        dateModified: meta.updated,
+        inLanguage: 'en',
+        publisher: { '@id': id.organization },
+        isPartOf: { '@id': id.website },
+        hasPart: templatesOf(set).map((template) => {
+          const image = imageOf(template)
+          return {
+            '@type': 'ImageObject',
+            name: template.name,
+            description: template.description,
+            contentUrl: `${siteUrl}${image.full}`,
+            thumbnailUrl: `${siteUrl}${image.thumb}`,
+            width: BANNER.width,
+            height: BANNER.height,
+            encodingFormat: 'image/jpeg',
+          }
+        }),
+      },
+    ],
+  }
+}
+
+/** The structured data for a page, if it has any. */
+export function structuredDataOf(siteUrl: string, page: IndexablePage) {
+  const slug = setOf(page)
+  if (slug !== undefined) {
+    const set = setBySlug(slug)
+    return set && setStructuredData(siteUrl, set)
+  }
+  if (page === 'home') return homeStructuredData(siteUrl)
+  if (page === 'guide') return guideStructuredData(siteUrl)
+  if (page === 'ideas' || page === 'image-sizes') return articleStructuredData(siteUrl, page)
+  return undefined
+}
+
+/** Guides are articles to a link preview; everything else is a website page. */
+export const openGraphTypeOf = (page: IndexablePage): 'article' | 'website' => (page in PUBLISHED ? 'article' : 'website')
+
+export { metaOf }

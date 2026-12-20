@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { REPO_URL } from './constants'
 import { GUIDE_PUBLISHED, PAGE_META } from './seo'
 import { guideStructuredData, homeStructuredData } from './structuredData'
-import { TEMPLATES } from './templates'
+import { TEMPLATES } from './sets'
 
 const SITE = 'https://example.test'
 
@@ -20,6 +20,12 @@ describe('PAGE_META', () => {
 
   it('leads the templates title with the real number of templates', () => {
     expect(PAGE_META.templates.title).toBe(`${TEMPLATES.length} free LinkedIn banner templates | Openbanner`)
+  })
+
+  it('names the guide by both of the words people search for it: banner and cover photo', () => {
+    expect(PAGE_META.guide.title).toMatch(/banner/)
+    expect(PAGE_META.guide.title).toMatch(/cover photo/)
+    expect(PAGE_META.guide.description).toMatch(/dimensions/)
   })
 
   it('never dates a page as updated before it was published', () => {
