@@ -76,6 +76,7 @@ const set: TemplateSet = {
     'Nursing LinkedIn banner templates for nurses, pharmacists and other healthcare roles: six free designs to edit on a preview of your profile, no sign-up.',
   blurb: 'Six calm designs for nurses and other healthcare workers, with room for your specialty and credentials.',
   updated: '2026-12-19',
+  introTitle: 'What to put on a nursing LinkedIn banner',
   intro: (
     <>
       <P>
@@ -96,7 +97,6 @@ const set: TemplateSet = {
         changed to the post you want. They were drawn for nursing, and the same designs suit other healthcare and medical roles: the samples include a
         pharmacist and a healthcare administrator.
       </P>
-      <P>Pick one to open it in the editor, where you replace the sample text with your own and see the result on a preview of your profile.</P>
     </>
   ),
   templates: [
@@ -274,14 +274,28 @@ const set: TemplateSet = {
   ],
   more: (
     <>
-      <H2 id="what-to-write">What to write on a nursing banner</H2>
+      <H2 id="what-to-write">What to write: lines for nurses at each stage</H2>
       <P>A line made of your role, your unit or specialty, and your credentials reads well at banner size. Some examples to adapt:</P>
       <UL>
-        <li>Registered Nurse · ICU · BSN</li>
+        <li>Nursing student · Graduating 2027 · Paediatrics</li>
         <li>New graduate nurse · Looking for a medical-surgical post</li>
-        <li>Nurse Practitioner · Family medicine</li>
+        <li>Registered Nurse · ICU · BSN</li>
         <li>Travel nurse · Emergency department · Open to contracts</li>
+        <li>Nurse Practitioner · Family medicine</li>
+        <li>Nurse Educator · Clinical skills and simulation</li>
+      </UL>
+
+      <H2 id="healthcare">For pharmacy, medical and other healthcare roles</H2>
+      <P>
+        Nothing in these designs is tied to nursing except the sample text. The heartbeat line on Pulse, the shield on Sage and the stethoscope on Rounds read
+        as healthcare in general, and Dose, with its capsules and tablets, is the natural one for pharmacy. The same rule holds for the line: your role, then
+        the setting or specialty, then a credential if it matters to the reader.
+      </P>
+      <UL>
         <li>Pharmacist · Community pharmacy</li>
+        <li>Pharmacy Technician · Hospital dispensary</li>
+        <li>Medical Assistant · Outpatient cardiology</li>
+        <li>Physiotherapist · Sports injuries</li>
         <li>Healthcare Administrator · Patient safety</li>
       </UL>
     </>

@@ -95,10 +95,11 @@ const set: TemplateSet = {
     'Free LinkedIn banner backgrounds in black, blue, abstract and light designs. Download one at 1584 × 396 ready to upload, or open it to add your own text.',
   blurb: 'Ten finished backgrounds with no text: download one as it is, or open it to add your own.',
   updated: '2026-12-19',
+  introTitle: 'Choosing a LinkedIn banner background',
   intro: (
     <>
       <P>
-        These are finished banners with no text on them: gradients, patterns and abstract shapes. The "Download as is" link under each one saves a
+        These are finished LinkedIn banner images with no text on them: gradients, patterns and abstract shapes. The "Download as is" link under each one saves a
         1584 × 396 JPG, the size LinkedIn recommends for a profile's background photo. It is already the right size, and it has no watermark.
       </P>
       <P>
@@ -275,16 +276,16 @@ const set: TemplateSet = {
   ],
   more: (
     <>
-      <H2 id="by-colour">Backgrounds by colour and style</H2>
+      <H2 id="by-colour">LinkedIn banner backgrounds by colour and style</H2>
       <UL>
         <li>
-          <strong>Black and dark:</strong> Onyx and Eclipse are black. Hive is charcoal with a touch of amber.
+          <strong>Black LinkedIn banner backgrounds:</strong> Onyx and Eclipse are black. Hive is charcoal with a touch of amber.
         </li>
         <li>
-          <strong>Blue:</strong> Slant has bands of blue on navy. Tide is waves across the full width.
+          <strong>Blue backgrounds:</strong> Slant has bands of blue on navy. Tide is waves across the full width.
         </li>
         <li>
-          <strong>Abstract:</strong> Flare is a mesh gradient with no shapes at all. Pebble is loose, rounded shapes.
+          <strong>Abstract backgrounds:</strong> Flare is a mesh gradient with no shapes at all. Pebble is loose, rounded shapes.
         </li>
         <li>
           <strong>Light and neutral:</strong> Arch is beige on beige. Pebble is off-white with muted colour.

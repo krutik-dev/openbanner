@@ -106,6 +106,7 @@ const set: TemplateSet = {
     `LinkedIn banner quotes: six layouts for one short line, four ready to download as they are, and ${COUNT} lines about work, learning and leading to copy. Free.`,
   blurb: 'Six layouts for one short line, with a list of lines about work and learning to copy.',
   updated: '2026-12-19',
+  introTitle: 'Using a quote on your LinkedIn banner',
   intro: (
     <>
       <P>
@@ -287,7 +288,7 @@ const set: TemplateSet = {
           </UL>
         </div>
       ))}
-      <H3 id="choosing-a-quote">Choosing a quote</H3>
+      <H3 id="choosing-a-quote">Motivational quotes: choosing one that says something about you</H3>
       <P>
         Keep it under about 60 characters, so that it still reads on a phone. Prefer a line about what you do, or how you do it, over a general motivational
         one: a line that any profile could carry tells a visitor nothing about yours. If the words are someone else's, credit them on the banner, with the

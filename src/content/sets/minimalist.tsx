@@ -1,9 +1,9 @@
-import { P } from '@/features/welcome/prose'
+import { H2, P, UL } from '@/features/welcome/prose'
 import type { TemplateSet } from '@/lib/sets'
 import { balance, F, fit, makeShape, makeText, tracked, truncate, vstack } from '@/lib/templateKit'
 
 /**
- * Minimalist: /templates/minimalist. Built for "minimalist linkedin banner"
+ * Minimalist: /guides/minimalist. Built for "minimalist linkedin banner"
  * (480 US searches a month), "simple" (260), "plain" (110) and "clean" (90).
  * Most of the set is general templates that are plainly minimalist; Rule and
  * Corner were made for it.
@@ -15,6 +15,7 @@ const set: TemplateSet = {
     'Minimalist LinkedIn banner templates: simple, clean designs with one line of text and plenty of space. Free to edit on a preview of your profile, no sign-up.',
   blurb: 'Simple, clean designs: one typeface, two or three colours and a single line of text.',
   updated: '2026-12-19',
+  introTitle: 'What makes a LinkedIn banner minimalist',
   intro: (
     <>
       <P>
@@ -31,7 +32,6 @@ const set: TemplateSet = {
         do instead of repeating your job title, which is already printed under your name. Leave off anything that needs small type, such as a list of skills or
         a web address. On a plain banner there is nothing else to look at, so small type that cannot be read is the first thing a visitor notices.
       </P>
-      <P>Pick one to open it in the editor, where every word, colour and font can be changed while you watch the result on a profile preview.</P>
     </>
   ),
   templates: [
@@ -69,6 +69,43 @@ const set: TemplateSet = {
     },
   ],
   include: ['frame', 'monogram', 'noir', 'editorial', 'ribbon', 'signal'],
+  more: (
+    <>
+      <H2 id="simple-plain-clean">Simple, plain or clean: which design is which</H2>
+      <P>People ask for the same thing in different words. This is the design that answers each.</P>
+      <UL>
+        <li>
+          <strong>A plain LinkedIn banner</strong>, with nothing on it but type: Rule is black type on off-white beside one thin line, and Monogram is your
+          initials on white.
+        </li>
+        <li>
+          <strong>A simple banner in one colour</strong>: Corner is deep green with your name in the bottom corner, and Noir is charcoal with your pitch in a
+          large serif.
+        </li>
+        <li>
+          <strong>A clean, classic banner</strong>: Frame sets your name in a serif inside a thin black frame, and Editorial puts an italic headline on warm
+          paper.
+        </li>
+        <li>
+          <strong>Minimal with one accent</strong>: Ribbon has a single line-drawn ribbon on pale blush, and Signal has one lime circle on black.
+        </li>
+      </UL>
+
+      <H2 id="not-empty">How to keep a simple banner from looking empty</H2>
+      <P>A minimalist banner and an unfinished one have the same amount on them. What separates them is how the little that is there has been set.</P>
+      <UL>
+        <li>Make the one line large. Type that fills a good part of the right-hand side is the design. The same words set small look like a caption.</li>
+        <li>Keep to one accent: a rule, a dot or a single colour. A second accent starts a pattern, and a pattern is no longer minimal.</li>
+        <li>
+          Use one alignment for everything on the banner. Two lines that start in different places look like a mistake when there is nothing else to look at.
+        </li>
+        <li>
+          Check the contrast. Pale grey type on white looks refined at full size and vanishes on a phone, so keep the main line close to black on a light
+          banner and close to white on a dark one.
+        </li>
+      </UL>
+    </>
+  ),
   related: ['professional', 'backgrounds'],
 }
 

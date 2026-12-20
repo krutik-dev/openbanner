@@ -65,6 +65,7 @@ One guide per set at `/guides/<set>`. Each is a gallery of templates made for th
 - At least four templates, and at least half of them appear on no other set page.
 - The placeholder text and the motif fit the group. A nursing template says "Registered Nurse · ICU · BSN", not "Product designer".
 - 150 to 300 words of introduction that could not be pasted onto another set page: what people in that field put on a banner, what to leave off.
+- A heading over that introduction (`introTitle`) that names what is particular to the type in the words it is searched by, and a section under the gallery for the type's other search terms: the plain, simple and clean of minimalist, the roles inside tech, the colours of backgrounds. Nothing on the page that every guide could carry; the one line all guides share is in the page's layout, not in a set's text.
 - Title: `<Set> LinkedIn banner templates: <n> free designs | Openbanner`. H1: `<Set> LinkedIn banner templates`.
 - One page per set. Split a set in two only when Search Console shows impressions for both halves.
 

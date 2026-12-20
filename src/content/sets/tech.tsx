@@ -45,6 +45,7 @@ const set: TemplateSet = {
     'Tech LinkedIn banner templates for software engineers, data analysts, IT and AI roles. Six free designs to edit on a preview of your profile, no sign-up.',
   blurb: 'A diff, a commit history, a chart and a status page, for engineering, data, IT and AI roles.',
   updated: '2026-12-19',
+  introTitle: 'What makes a good tech LinkedIn banner',
   intro: (
     <>
       <P>
@@ -57,20 +58,24 @@ const set: TemplateSet = {
         belongs here only if it is short enough to read at a glance. Leave off the wall of technology logos, and anything in small monospace type: on a phone
         the whole banner is about 98 pixels tall, and a line of code at editor size shrinks to a grey smudge.
       </P>
-      <P>To choose among these designs:</P>
+      <P>To choose among these designs, start from your role:</P>
       <UL>
         <li>
-          Diff, Commit and Terminal borrow from code review, version history and the command line, so they suit a software engineer. Commit has a line for a
-          graduation year, which makes it a good fit for a computer science student.
+          <strong>Software engineer.</strong> Diff, Commit and Terminal borrow from code review, version history and the command line.
         </li>
-        <li>Chart sets your pitch beside a rising bar chart, for a data analyst or anyone in analytics.</li>
-        <li>Uptime is laid out like a status page, for IT support, systems and infrastructure roles.</li>
-        <li>Layers draws a small neural network, for AI and machine learning roles.</li>
+        <li>
+          <strong>Computer science student.</strong> Commit has a third line under your name and pitch, for a graduation year or the role you are looking for.
+        </li>
+        <li>
+          <strong>Data analyst.</strong> Chart sets your pitch beside a rising bar chart, with your tools as tags. It suits anyone in analytics or data science.
+        </li>
+        <li>
+          <strong>IT.</strong> Uptime is laid out like a status page, for IT support, systems and infrastructure roles.
+        </li>
+        <li>
+          <strong>AI and machine learning.</strong> Layers draws a small neural network with one path through it lit.
+        </li>
       </UL>
-      <P>
-        Pick one to open it in the editor, where you can change every word and colour and watch the result on a preview of your profile, on desktop and on
-        mobile.
-      </P>
     </>
   ),
   templates: [
@@ -298,7 +303,7 @@ const set: TemplateSet = {
   include: ['terminal'],
   more: (
     <>
-      <H2 id="what-to-write">What to write on a tech LinkedIn banner</H2>
+      <H2 id="what-to-write">What to write: lines for software engineers, data analysts, IT and AI roles</H2>
       <P>
         One line, in the words you would use to explain your work to someone outside your team. These are examples of the shape, to replace with your own.
       </P>

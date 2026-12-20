@@ -35,6 +35,7 @@ const set: TemplateSet = {
     'Open to work LinkedIn banner templates that say which role you want, where and from when. Free to edit on a preview of your profile, or download one as it is.',
   blurb: 'Four banners that say you are looking for a job, and which one, in plain words.',
   updated: '2026-12-19',
+  introTitle: 'What to put on an open to work banner',
   intro: (
     <>
       <P>
@@ -54,9 +55,6 @@ const set: TemplateSet = {
         <li>Panel says "Available for" on a green block, with the role beside it.</li>
         <li>Switch says "Open to work" and asks people to message you. It has no name or role on it, so you can download it as it is.</li>
       </UL>
-      <P>
-        Pick one to open it in the editor on a preview of your profile. The role comes from the first part of your headline, and every word can be changed.
-      </P>
     </>
   ),
   templates: [

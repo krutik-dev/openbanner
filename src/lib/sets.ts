@@ -29,6 +29,8 @@ export interface TemplateSet {
   blurb: string
   /** The date the page's content last changed, as YYYY-MM-DD. */
   updated: string
+  /** The heading over the introduction: what is particular to this kind of banner, in the words people search for it by. */
+  introTitle: string
   /** 150 to 300 words that could not be pasted onto another set's page. Use the pieces in features/welcome/prose. */
   intro: ReactNode
   /** Templates made for this set. Each id starts with `${slug}-`. */

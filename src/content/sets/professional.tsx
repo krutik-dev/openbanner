@@ -70,6 +70,7 @@ const set: TemplateSet = {
     'Professional LinkedIn banner templates for finance, law, consulting, HR, sales and marketing: your role, sector and contact details, set out in plain colours.',
   blurb: 'Quiet, ordered designs for corporate roles: your role, sector and contact details.',
   updated: '2026-12-19',
+  introTitle: 'What makes a LinkedIn banner look professional',
   intro: (
     <>
       <P>
@@ -92,7 +93,6 @@ const set: TemplateSet = {
         <li>Ledger and Agenda lead with what you do and set out your areas of work beside or beneath it.</li>
         <li>Partner and Charter lead with your name, for people who are looked up by name after a meeting.</li>
       </UL>
-      <P>Pick one to open it in the editor, where every line and colour can be changed while you watch the result on a preview of your profile.</P>
     </>
   ),
   templates: [
@@ -318,7 +318,7 @@ const set: TemplateSet = {
   ],
   more: (
     <>
-      <H2 id="by-function">What to write, by function</H2>
+      <H2 id="by-function">What to write on a professional banner, by function</H2>
       <P>
         The text on each design is a sample headline from one line of work. The pattern is the same in all of them: your role first, then your specialism,
         then the sector or the people you work for. Two or three parts are enough. Each one has to fit on a single short line.

@@ -31,6 +31,7 @@ export function SetPage({ set }: { set: TemplateSet }) {
           <path d="M4 11 Q85 2 147 7 T236 5" fill="none" stroke="#a9d3ec" strokeWidth="6" strokeLinecap="round" />
         </svg>
         <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-balance text-muted sm:text-lg">{set.blurb}</p>
+        <p className="mt-4 text-[13px] text-subtle">Free, no sign-up. Pick a design to edit it on a preview of your profile.</p>
       </header>
 
       <ul
@@ -45,7 +46,7 @@ export function SetPage({ set }: { set: TemplateSet }) {
       </ul>
 
       <div className="mx-auto mt-16 max-w-2xl border-t border-line pt-10 sm:mt-24 [&_p]:text-base [&_p]:text-muted [&_ul]:text-base [&_ul]:text-muted [&_strong]:text-fg">
-        <h2 className="text-[28px] leading-tight font-extrabold tracking-tight">Choosing a banner</h2>
+        <h2 className="text-[28px] leading-tight font-extrabold tracking-tight text-balance">{set.introTitle}</h2>
         {set.intro}
         <div className="[&>div]:mt-6 [&>div]:rounded-2xl [&>div]:p-6 [&>div]:ring-1 [&>div]:ring-line [&>div>h3]:mt-0">
           {set.more}

@@ -1,4 +1,4 @@
-import { P, UL } from '@/features/welcome/prose'
+import { H2, P, UL } from '@/features/welcome/prose'
 import type { TemplateSet } from '@/lib/sets'
 import {
   balance, BANNER, CONTENT_X, F, fit, fitSize, makeIcon, makeShape, makeText, measureTextWidth, MID, present, row, sized, tracked, truncate, vstack,
@@ -49,6 +49,7 @@ const set: TemplateSet = {
     'Cyber security LinkedIn banner templates for SOC, red team, cloud and GRC roles. Four free designs to edit on a preview of your profile, with no sign-up.',
   blurb: 'Four designs for security work: an alert feed, an attack path, a redacted page and a risk matrix.',
   updated: '2026-12-19',
+  introTitle: 'What to put on a cyber security LinkedIn banner',
   intro: (
     <>
       <P>
@@ -69,7 +70,6 @@ const set: TemplateSet = {
         consultants and anyone whose work is confidential. Matrix sets a serif headline beside a risk matrix, for GRC, audit and information security management. Two are
         dark and two are light.
       </P>
-      <P>Pick one to open it in the editor, where you can change every word and colour while you watch the result on a preview of your profile.</P>
     </>
   ),
   templates: [
@@ -270,6 +270,35 @@ const set: TemplateSet = {
       },
     },
   ],
+  more: (
+    <>
+      <H2 id="what-to-write">What to write, by side of the field</H2>
+      <P>
+        One line: your role, then the part of security you work on. These are examples of the shape, to replace with your own. Whether you write it as cyber
+        security or cybersecurity, use the spelling the job adverts in your country use, because that is what a recruiter will type.
+      </P>
+      <UL>
+        <li>
+          <strong>Blue team:</strong> SOC Analyst · Detection and incident response
+        </li>
+        <li>
+          <strong>Red team:</strong> Penetration Tester · Web applications and APIs
+        </li>
+        <li>
+          <strong>GRC:</strong> GRC Analyst · ISO 27001 and SOC 2 audits
+        </li>
+        <li>
+          <strong>Cloud:</strong> Cloud Security Engineer · AWS
+        </li>
+        <li>
+          <strong>Application security:</strong> Application Security Engineer · Secure code review
+        </li>
+        <li>
+          <strong>Starting out:</strong> Cyber security student · Security+ · Looking for a SOC analyst role
+        </li>
+      </UL>
+    </>
+  ),
   related: ['tech', 'minimalist'],
 }
 

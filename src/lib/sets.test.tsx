@@ -63,6 +63,12 @@ describe.each(ALL_SETS.map((set) => [set.slug, set] as const))('the %s set', (_s
     expect(count).toBeLessThanOrEqual(300)
   })
 
+  it('heads its introduction with a title of its own, and ends on no line that every guide could carry', () => {
+    expect(ALL_SETS.filter((other) => other.introTitle === set.introTitle)).toHaveLength(1)
+    expect(set.introTitle.toLowerCase()).toMatch(/banner/)
+    expect(renderToStaticMarkup(<>{set.intro}</>)).not.toMatch(/Pick one to open it in the editor/)
+  })
+
   it('has a search description of 120 to 160 characters and a short blurb', () => {
     expect(set.description.length).toBeGreaterThanOrEqual(120)
     expect(set.description.length).toBeLessThanOrEqual(160)
