@@ -8,6 +8,9 @@ export const REPO_URL = 'https://github.com/krutik-patel-dev/openbanner'
 /** LinkedIn's own page for the cover image specification. */
 export const LINKEDIN_SPEC_URL = 'https://www.linkedin.com/help/linkedin/answer/a568217/add-or-change-the-background-photo-on-your-profile'
 
+/** LinkedIn's own page for company page image sizes, the cover image among them. */
+export const LINKEDIN_PAGE_SPEC_URL = 'https://www.linkedin.com/help/linkedin/answer/a563309'
+
 /** LinkedIn's recommended personal banner size. */
 export const BANNER = { width: 1584, height: 396 } as const
 

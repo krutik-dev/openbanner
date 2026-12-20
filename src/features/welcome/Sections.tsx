@@ -1,38 +1,51 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CircleUserRound, CloudOff, Code, Download, EyeOff, LayoutTemplate, Move, Shapes, UserRoundX } from 'lucide-react'
 import { AVATAR, BANNER, REPO_URL } from '@/lib/constants'
-import { isModifiedClick } from '@/lib/route'
-import { FONTS } from '@/lib/fonts'
-import { instantiate, TEMPLATES, type Template } from '@/lib/templates'
+import { isModifiedClick, setRoute } from '@/lib/route'
+import { FONTS, loadFonts } from '@/lib/fonts'
+import { imageOf, SETS, TEMPLATES } from '@/lib/sets'
+import { instantiate, TEMPLATE_FONTS, type Template } from '@/lib/templates'
 import type { Device } from '@/lib/types'
-import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
-import { BannerThumb, enterEditor, PageLink } from './shared'
+import { enterEditor, PageLink } from './shared'
 
 const inlineLink = 'font-medium text-fg underline decoration-black/25 underline-offset-[3px] transition-colors hover:decoration-black/60'
 
 /** The templates shown under the hero, picked to show range; the rest live on the templates page. */
 const FEATURED = ['glow', 'poster', 'signature', 'midnight']
 
+/** Starts downloading the fonts the templates are set in, so they are ready when one is opened. */
+export function useTemplateFonts() {
+  useEffect(() => void loadFonts(TEMPLATE_FONTS), [])
+}
+
 function openTemplate(template: Template, from: HTMLElement | null) {
-  enterEditor(instantiate(template, null), { from })
+  // A template lays its text out by measuring it, which needs its fonts.
+  void loadFonts(TEMPLATE_FONTS).then(() => enterEditor(instantiate(template, null), { from }))
 }
 
 /**
- * One template as a clickable banner with its name underneath.
+ * One template as a clickable picture with its name underneath. The picture is
+ * a file made by `npm run render`, so it is in the page's HTML and a search
+ * engine can index it; clicking it opens the template in the editor.
  * `hideNameOnPhone` keeps the landing strip short on phones, so the skeleton below it stays in view.
- * `describe` adds the template's one-sentence description, for the templates page.
+ * `describe` adds the template's one-sentence description. `download` adds a link that saves the picture as it is,
+ * for templates that are `ready`: ones with no placeholder text on them.
+ * `eager` is for pictures that are on screen when the page opens.
  */
 export function TemplateTile({
   template,
-  doc,
   hideNameOnPhone,
   describe,
+  download,
+  eager,
 }: {
   template: Template
-  doc: ReturnType<typeof useTemplateDocs>[number]['doc']
   hideNameOnPhone?: boolean
   describe?: boolean
+  download?: boolean
+  eager?: boolean
 }) {
+  const image = imageOf(template)
   return (
     <>
       <button
@@ -42,7 +55,7 @@ export function TemplateTile({
         aria-label={`Start with the ${template.name} template`}
       >
         <span data-banner className="block overflow-hidden rounded-[10px] shadow-[0_0_0_1px_rgb(0_0_0/0.07)] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_12px_24px_-12px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--color-accent)]">
-          <BannerThumb doc={doc} />
+          <img src={image.thumb} alt={image.alt} width={BANNER.width / 2} height={BANNER.height / 2} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
         </span>
         <span className={`mt-2 flex items-center justify-between text-[13px] font-medium text-muted group-hover:text-fg ${hideNameOnPhone ? 'max-sm:hidden' : ''}`}>
           {template.name}
@@ -51,14 +64,43 @@ export function TemplateTile({
       </button>
       {/* Outside the button, so the button's label stays short and this reads as ordinary text. */}
       {describe && <p className="mt-1 text-[13px] leading-relaxed text-pretty text-muted">{template.description}</p>}
+      {download && template.ready && (
+        <a
+          href={image.full}
+          download={image.fileName}
+          aria-label={`Download the ${template.name} banner as it is, 1584 × 396 JPG`}
+          className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted underline decoration-black/20 underline-offset-[3px] transition-colors hover:text-fg hover:decoration-black/50"
+        >
+          <Download className="size-3.5" /> Download as is
+        </a>
+      )}
     </>
   )
 }
 
+/** Links to the published template sets, as a row of labels. Draws nothing until one is published. */
+export function SetLinks({ className = '' }: { className?: string }) {
+  if (SETS.length === 0) return null
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {SETS.map((set) => (
+        <li key={set.slug}>
+          <PageLink
+            to={setRoute(set.slug)}
+            className="inline-flex h-8 items-center rounded-full bg-white px-3.5 text-[13px] font-medium text-muted shadow-[0_0_0_1px_rgb(0_0_0/0.1)] transition-colors hover:text-fg hover:shadow-[0_0_0_1px_rgb(0_0_0/0.25)]"
+          >
+            {set.name}
+          </PageLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function TemplateStrip({ onSeeAll }: { onSeeAll: () => void }) {
-  const all = useTemplateDocs(null)
-  const featured = all.filter(({ template }) => FEATURED.includes(template.id))
-  const templates = featured.length === FEATURED.length ? featured : all.slice(0, FEATURED.length)
+  useTemplateFonts()
+  const featured = TEMPLATES.filter((template) => FEATURED.includes(template.id))
+  const templates = featured.length === FEATURED.length ? featured : TEMPLATES.slice(0, FEATURED.length)
   return (
     <div className="mx-auto w-full max-w-[760px]">
       <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -72,12 +114,13 @@ export function TemplateStrip({ onSeeAll }: { onSeeAll: () => void }) {
         </a>
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-5">
-        {templates.map(({ template, doc }) => (
+        {templates.map((template) => (
           <li key={template.id}>
-            <TemplateTile template={template} doc={doc} hideNameOnPhone />
+            <TemplateTile template={template} hideNameOnPhone eager />
           </li>
         ))}
       </ul>
+      <SetLinks className="mt-4 justify-center" />
     </div>
   )
 }
@@ -115,14 +158,13 @@ function CoverageIllustration() {
 
 /** A loose fan of real templates. */
 function TemplateFan() {
-  const docs = useTemplateDocs(null)
-  const pick = ['sticker', 'monogram', 'streak'].map((id) => docs.find((d) => d.template.id === id) ?? docs[0])
+  const pick = ['sticker', 'monogram', 'streak'].map((id) => TEMPLATES.find((template) => template.id === id) ?? TEMPLATES[0])
   const poses = ['left-0 top-0 -rotate-3', 'left-[15%] top-[26%] rotate-2', 'left-[30%] top-[52%] -rotate-1']
   return (
     <div aria-hidden className="relative h-[124px]">
-      {pick.map(({ template, doc }, i) => (
+      {pick.map((template, i) => (
         <div key={template.id} className={`absolute w-[70%] overflow-hidden rounded-md shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_16px_-8px_rgb(0_0_0/0.3)] ${poses[i]}`}>
-          <BannerThumb doc={doc} />
+          <img src={imageOf(template).thumb} alt="" width={BANNER.width / 2} height={BANNER.height / 2} loading="lazy" decoding="async" className="block h-auto w-full" />
         </div>
       ))}
     </div>
@@ -200,7 +242,8 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
     q: 'What is Openbanner?',
     a: (
       <>
-        Openbanner is a free, open-source LinkedIn banner maker. Instead of a blank {BANNER.width} × {BANNER.height} pixel canvas, it puts your banner on a preview of
+        Openbanner is a free, open-source LinkedIn banner maker. The banner is the wide image at the top of your profile, which LinkedIn calls the cover image
+        and many people call the cover photo or background photo. Instead of a blank {BANNER.width} × {BANNER.height} pixel canvas, it puts your banner on a preview of
         your own LinkedIn profile, so you can see what your profile photo covers on desktop and on mobile before you upload it.
       </>
     ),
@@ -222,6 +265,10 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
         limit before you download it.
       </>
     ),
+  },
+  {
+    q: 'Is Openbanner an AI banner generator?',
+    a: 'No. It is an editor. You pick a template or start blank, and every word, colour and shape is yours to change. Nothing is generated by AI.',
   },
   { q: 'Is Openbanner affiliated with LinkedIn?', a: 'No. It is an independent open-source project and is not endorsed by LinkedIn.' },
   {

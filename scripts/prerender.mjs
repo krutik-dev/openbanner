@@ -7,14 +7,19 @@
  *   dist/index.html                  /                       prerendered, indexable
  *   dist/templates.html              /templates              prerendered, indexable
  *   dist/linkedin-banner-size.html   /linkedin-banner-size   prerendered, indexable
+ *   dist/templates/<set>.html        /templates/<set>        prerendered, indexable: one per published template set
  *   dist/edit.html                   /edit                   app shell, noindex
  *   dist/404.html                    anything else           static, no JavaScript, noindex
  *   dist/sitemap.xml, dist/robots.txt
  *
+ * Which pages exist is decided by src/content/live.ts; this script writes
+ * whatever src/entry-server.tsx says is published.
+ *
  * The site's address comes from SITE_URL, so a fork can deploy its own copy:
  *   SITE_URL=https://banners.example.com npm run build
  */
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -24,7 +29,7 @@ const ssrEntry = `${root}dist-ssr/entry-server.js`
 const SITE_URL = (process.env.SITE_URL || 'https://openbanner.krutikpatel.dev').replace(/\/+$/, '')
 if (!/^https?:\/\/[^/]+$/.test(SITE_URL)) throw new Error(`SITE_URL must be an origin like https://example.com, got "${SITE_URL}"`)
 
-const { render, PAGE_META, EDITOR_TITLE, homeStructuredData, guideStructuredData } = await import(ssrEntry)
+const { render, pages, PAGE_META, EDITOR_TITLE } = await import(ssrEntry)
 
 const SITE_NAME = 'Openbanner'
 const OG_IMAGE = { url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: 'Openbanner: design your LinkedIn banner on a preview of your profile' }
@@ -79,20 +84,20 @@ function socialTags({ title, description, path, type = 'website' }) {
   ]
 }
 
-function indexable(key, { type, structuredData } = {}) {
-  const meta = PAGE_META[key]
-  return page({
-    title: meta.title,
-    description: meta.description,
-    head: [`<link rel="canonical" href="${url(meta.path)}" />`, ...socialTags({ ...meta, type }), ...(structuredData ? [jsonLd(structuredData)] : [])],
-    body: render(key),
-  })
-}
+const published = pages(SITE_URL)
 
 const files = {
-  'index.html': indexable('home', { structuredData: homeStructuredData(SITE_URL) }),
-  'templates.html': indexable('templates'),
-  'linkedin-banner-size.html': indexable('guide', { type: 'article', structuredData: guideStructuredData(SITE_URL) }),
+  ...Object.fromEntries(
+    published.map(({ file, path, title, description, type, structuredData, html }) => [
+      file,
+      page({
+        title,
+        description,
+        head: [`<link rel="canonical" href="${url(path)}" />`, ...socialTags({ title, description, path, type }), ...(structuredData ? [jsonLd(structuredData)] : [])],
+        body: html,
+      }),
+    ]),
+  ),
   // The editor is an app screen with nothing to index. No canonical: a canonical
   // pointing elsewhere alongside noindex sends mixed signals.
   'edit.html': page({
@@ -110,13 +115,16 @@ const files = {
   'sitemap.xml': [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...Object.values(PAGE_META).map(({ path, updated }) => `  <url><loc>${url(path)}</loc><lastmod>${updated}</lastmod></url>`),
+    ...published.map(({ path, updated }) => `  <url><loc>${url(path)}</loc><lastmod>${updated}</lastmod></url>`),
     '</urlset>',
     '',
   ].join('\n'),
   'robots.txt': ['User-agent: *', 'Allow: /', '', `Sitemap: ${url('/sitemap.xml')}`, ''].join('\n'),
 }
 
-for (const [name, content] of Object.entries(files)) await writeFile(`${dist}${name}`, content)
+for (const [name, content] of Object.entries(files)) {
+  await mkdir(dirname(`${dist}${name}`), { recursive: true })
+  await writeFile(`${dist}${name}`, content)
+}
 await rm(`${root}dist-ssr`, { recursive: true, force: true })
 console.log(`prerendered ${Object.keys(files).length} files for ${SITE_URL}`)

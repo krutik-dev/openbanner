@@ -53,6 +53,9 @@ function loadIcon(name: string, color: string, strokeWidth: number): Promise<voi
   return promise
 }
 
+/** Resolves once every icon asked for so far has been drawn; for the render script. */
+export const iconsSettled = (): Promise<unknown> => Promise.all(pending.values())
+
 export function useIconImage(name: string, color: string, strokeWidth: number): HTMLImageElement | undefined {
   const key = iconKey(name, color, strokeWidth)
   const [, bump] = useState(0)

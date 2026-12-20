@@ -72,11 +72,13 @@ Then open the URL Vite prints (usually http://localhost:5173).
 | Command                  | What it does                                           |
 | ------------------------ | ------------------------------------------------------ |
 | `npm run dev`            | Start the Vite dev server                              |
+| `npm run dev:all`        | The same, with unpublished pages switched on           |
 | `npm run build`          | Typecheck and build the production bundle into `dist/` |
 | `npm run preview`        | Serve the production build locally                     |
 | `npm run preview:worker` | Build and serve the app locally with Wrangler          |
 | `npm test`               | Run the test suite (Vitest)                            |
 | `npm run typecheck`      | Typecheck the project                                  |
+| `npm run render`         | Redraw the template pictures in `public/banners`       |
 | `npm run deploy`         | Build and deploy to Cloudflare Workers                 |
 
 ## Keyboard shortcuts
@@ -105,6 +107,10 @@ Openbanner runs on [Cloudflare Workers](https://developers.cloudflare.com/worker
 
 `npm run build` also prerenders each page ([`scripts/prerender.mjs`](scripts/prerender.mjs)): the home page, `/templates` and `/linkedin-banner-size` become static HTML with their own titles, canonical URLs, social preview tags and structured data, and the browser hydrates that HTML. The same step writes `sitemap.xml`, `robots.txt`, a `noindex` editor page and a real `404.html`. Page titles and descriptions live in [`src/lib/seo.ts`](src/lib/seo.ts), and the structured data in [`src/lib/structuredData.ts`](src/lib/structuredData.ts). The site's address comes from the `SITE_URL` environment variable and defaults to `https://openbanner.krutikpatel.dev`.
 
+Template sets (`/templates/<set>`, one file each in [`src/content/sets`](src/content/sets)) and the extra guides are written ahead of time and published one at a time: a page exists only once its key is in [`src/content/live.ts`](src/content/live.ts). Until then it is left out of the build, the sitemap and every link. `npm run dev:all` shows them all while you work.
+
+Every template has a picture in `public/banners`: a 1584 × 396 JPG and a half-size WebP. The galleries show these instead of drawing each template in the browser, so search engines can index them. They are committed, so the build needs no browser. After adding or changing a template, run `npm run render` (it needs Playwright's browser once: `npx playwright install chromium-headless-shell`); a test fails if a picture is missing.
+
 ### Deploy your own
 
 1. Fork this repository.
@@ -122,10 +128,11 @@ To deploy by hand instead, log in with `npx wrangler login` and run `npm run dep
 
 ```
 src/lib/        Document types, templates, fonts, storage, export
+src/content/    Template sets, and the list of which pages are published
 src/store/      Editor state (zustand), viewport, autosave
 src/canvas/     Konva rendering, the interactive stage, snapping, export render
 src/features/   Landing page, banner size guide and editor UI
-scripts/        Build-time prerendering of the pages, sitemap and robots.txt
+scripts/        Build-time prerendering of the pages, sitemap and robots.txt; drawing the template pictures
 ```
 
 The profile photo positions in [`src/lib/constants.ts`](src/lib/constants.ts) are measured approximations of LinkedIn's current layouts. LinkedIn does not publish them, so corrections are welcome.

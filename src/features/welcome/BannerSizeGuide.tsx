@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { AVATAR, BANNER, LINKEDIN_SPEC_URL, REPO_URL } from '@/lib/constants'
+import { isLive } from '@/content/live'
+import { AVATAR, BANNER, LINKEDIN_PAGE_SPEC_URL, LINKEDIN_SPEC_URL, REPO_URL } from '@/lib/constants'
 import { PAGE_META } from '@/lib/seo'
-import { TEMPLATES } from '@/lib/templates'
+import { TEMPLATES } from '@/lib/sets'
+import { H2, link, P } from './prose'
 import { PageLink, StartButton } from './shared'
+import { CanvaSize, EXTRA_SECTIONS, PhotoMeasurement, SafeZoneTemplate } from './SizeGuideExtras'
 
 const CONSTANTS_URL = `${REPO_URL}/blob/main/src/lib/constants.ts`
 
@@ -20,23 +23,13 @@ const TEMPLATE_CONTENT_X = 590
 const PHONE_WIDTH = 390
 const onPhone = (px: number) => Math.round((px * PHONE_WIDTH) / BANNER.width)
 
+/** A company page's cover image, from LinkedIn's help page. Check it again whenever the guide's `updated` date changes. */
+const COMPANY_COVER = { width: 1512, height: 256 }
+
 const UPDATED = new Date(`${PAGE_META.guide.updated}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 
-const link = 'font-medium text-fg underline decoration-black/25 underline-offset-[3px] transition-colors hover:decoration-black/60'
 const primary =
   'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#111] px-5 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-[background-color,transform] duration-150 hover:bg-[#2b2b2b] active:scale-[0.98]'
-
-function H2({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="mt-14 scroll-mt-6 text-[clamp(22px,2.6vw,28px)] leading-[1.2] font-extrabold tracking-[-0.025em] text-balance">
-      {children}
-    </h2>
-  )
-}
-
-function P({ children }: { children: ReactNode }) {
-  return <p className="mt-4 text-[17px] leading-[1.7] text-pretty text-[#3d3c39]">{children}</p>
-}
 
 /**
  * The banner at scale with both photo circles over it, the area the templates
@@ -95,7 +88,7 @@ function CoverageDiagram() {
 function SpecTable() {
   const rows: [string, ReactNode][] = [
     ['Recommended size', `${BANNER.width} × ${BANNER.height} pixels`],
-    ['Shape', '4:1 (four times as wide as it is tall)'],
+    ['Aspect ratio', '4:1 (four times as wide as it is tall)'],
     ['File types', 'JPG or PNG'],
     ['Maximum file size', 'Under 8 MB'],
   ]
@@ -136,7 +129,8 @@ export function BannerSizeGuide() {
       </p>
       <p className="mt-6 text-[19px] leading-[1.6] text-pretty text-[#2f2e2b]">
         The recommended LinkedIn banner size is <strong>{BANNER.width} × {BANNER.height} pixels</strong>, a JPG or PNG file under 8 MB. LinkedIn now calls it the
-        cover image (it used to be the background photo). The size is the easy part. What catches most people out is the profile photo, which sits on top of the
+        cover image. It used to be the background photo, and many people call it the cover photo or header: they are all the same image, with the same
+        dimensions. The size is the easy part. What catches most people out is the profile photo, which sits on top of the
         banner's bottom-left corner and covers more of it on a phone than on a laptop.
       </p>
 
@@ -148,16 +142,20 @@ export function BannerSizeGuide() {
       <nav aria-label="On this page" className="mt-8 rounded-2xl bg-black/[0.03] px-5 py-4 text-[15px]">
         <p className="font-semibold">On this page</p>
         <ul className="mt-2 grid gap-1.5 text-muted">
-          <li><a className="hover:text-fg" href="#specification">The official specification</a></li>
+          <li><a className="hover:text-fg" href="#specification">LinkedIn banner dimensions: the official specification</a></li>
+          {isLive('size-guide-extras') && <li className="pl-4"><a className="hover:text-fg" href={`#${EXTRA_SECTIONS.canva.id}`}>{EXTRA_SECTIONS.canva.title}</a></li>}
           <li><a className="hover:text-fg" href="#photo-coverage">What your profile photo covers</a></li>
           <li><a className="hover:text-fg" href="#safe-zones">Where text is safe</a></li>
+          {isLive('size-guide-extras') && <li><a className="hover:text-fg" href={`#${EXTRA_SECTIONS.template.id}`}>{EXTRA_SECTIONS.template.title}</a></li>}
           <li><a className="hover:text-fg" href="#text-size">Text size that survives a phone screen</a></li>
           <li><a className="hover:text-fg" href="#format">PNG or JPG?</a></li>
+          <li><a className="hover:text-fg" href="#company-page">LinkedIn company page banner size</a></li>
           <li><a className="hover:text-fg" href="#common-problems">Blurry, cropped or hidden: common problems</a></li>
+          {isLive('size-guide-extras') && <li><a className="hover:text-fg" href={`#${EXTRA_SECTIONS.measurement.id}`}>{EXTRA_SECTIONS.measurement.title}</a></li>}
         </ul>
       </nav>
 
-      <H2 id="specification">The official specification</H2>
+      <H2 id="specification">LinkedIn banner dimensions: the official specification</H2>
       <P>
         These are the figures from{' '}
         <a className={link} href={LINKEDIN_SPEC_URL} target="_blank" rel="noreferrer">
@@ -170,6 +168,7 @@ export function BannerSizeGuide() {
         LinkedIn also notes that how the image appears "may change based on the size of your web browser window and screen resolution", so leave a little room
         around the edges rather than running text right up to them.
       </P>
+      {isLive('size-guide-extras') && <CanvaSize />}
 
       <H2 id="photo-coverage">What your profile photo covers</H2>
       <P>
@@ -212,6 +211,7 @@ export function BannerSizeGuide() {
         Keep the bottom-left corner for background only: a colour, a texture, the part of a photo that doesn't matter. If you design in Openbanner, the editor can show
         both circles over your banner, and it tells you when text or an icon slips behind either one.
       </P>
+      {isLive('size-guide-extras') && <SafeZoneTemplate />}
 
       <H2 id="text-size">Text size that survives a phone screen</H2>
       <P>
@@ -260,6 +260,24 @@ export function BannerSizeGuide() {
         look sharper on high-density screens. It checks the file against the 8 MB limit before you download.
       </P>
 
+      <H2 id="company-page">LinkedIn company page banner size</H2>
+      <P>
+        A company page is a different shape. Its cover image is{' '}
+        <strong>
+          {COMPANY_COVER.width} × {COMPANY_COVER.height} pixels
+        </strong>
+        , which LinkedIn gives as both the minimum and the recommended size, in a PNG or JPEG file of 3 MB at most. That is about six times as wide as it is
+        tall, so a personal banner will not fit one without cropping.
+      </P>
+      <P>
+        These figures are from{' '}
+        <a className={link} href={LINKEDIN_PAGE_SPEC_URL} target="_blank" rel="noreferrer">
+          LinkedIn's image specifications for Pages
+        </a>
+        , checked on {UPDATED}. Other guides still list 1128 × 191 or 4200 × 700 for a company page; LinkedIn's own page lists neither. Openbanner's
+        canvas and profile preview are for personal profiles, at {BANNER.width} × {BANNER.height}.
+      </P>
+
       <H2 id="common-problems">Blurry, cropped or hidden: common problems</H2>
       <h3 className="mt-6 text-[18px] font-semibold">Why does my LinkedIn banner look blurry?</h3>
       <P>
@@ -275,6 +293,7 @@ export function BannerSizeGuide() {
       <P>
         The text is in the bottom-left corner. Move it right of about x {MOBILE.right}, and check the mobile layout, not only the desktop one.
       </P>
+      {isLive('size-guide-extras') && <PhotoMeasurement />}
 
       <section aria-labelledby="guide-cta" className="mt-16 rounded-3xl bg-tint-blue px-6 py-9 sm:px-9">
         <h2 id="guide-cta" className="text-[clamp(22px,2.6vw,28px)] leading-[1.2] font-extrabold tracking-[-0.025em]">

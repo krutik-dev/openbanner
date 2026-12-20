@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
-import { REPO_URL } from '@/lib/constants'
-import { isModifiedClick, navigate, routeOf } from '@/lib/route'
-import { PAGE_META } from '@/lib/seo'
-import { blankDoc, TEMPLATE_GROUPS, TEMPLATES } from '@/lib/templates'
+import { BANNER, REPO_URL } from '@/lib/constants'
+import { isLive } from '@/content/live'
+import { isModifiedClick, navigate, routeOf, setOf, setRoute } from '@/lib/route'
+import { metaOf, type IndexablePage } from '@/lib/seo'
+import { imageOf, setBySlug, SETS, TEMPLATES, templatesOf } from '@/lib/sets'
+import { blankDoc, GENERAL_TEMPLATES, TEMPLATE_GROUPS } from '@/lib/templates'
 import { resumeEditing } from '@/store/persistence'
-import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
 import { AnnotatedProfile } from './AnnotatedProfile'
+import { BannerIdeas } from './BannerIdeas'
 import { BannerSizeGuide } from './BannerSizeGuide'
-import { Features, Privacy, Questions, TemplateStrip, TemplateTile } from './Sections'
+import { ImageSizes } from './ImageSizes'
+import { Features, Privacy, Questions, TemplateStrip, TemplateTile, useTemplateFonts } from './Sections'
+import { SetPage } from './SetPage'
 import { enterEditor, PageLink, StartButton, useHasDesign } from './shared'
 
 /** `notFound` is only ever rendered at build time, into the static 404 page. */
-export type Page = 'home' | 'templates' | 'guide' | 'notFound'
+export type Page = IndexablePage | 'notFound'
 
-const TITLES: Record<Exclude<Page, 'notFound'>, string> = { home: PAGE_META.home.title, templates: PAGE_META.templates.title, guide: PAGE_META.guide.title }
 const pageOf = (): Page => {
   const route = routeOf()
-  return route === 'templates' || route === 'guide' ? route : 'home'
+  return route === 'editor' ? 'home' : route
 }
 
 /**
- * The landing page, the templates page and the size guide, switched with the
+ * The landing page, the templates pages and the guides, switched with the
  * History API so Back works. `scroller` is the page's own scroll container,
  * reset on each switch. `initial` is given when rendering at build time, where
  * there is no address bar to read.
@@ -35,10 +38,11 @@ function usePage(scroller: RefObject<HTMLDivElement | null>, initial?: Page) {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => {
-    if (page !== 'notFound') document.title = TITLES[page]
+    const title = page === 'notFound' ? undefined : metaOf(page)?.title
+    if (title) document.title = title
     scroller.current?.scrollTo({ top: 0 })
   }, [page, scroller])
-  const go = (next: Exclude<Page, 'notFound'>) => {
+  const go = (next: IndexablePage) => {
     navigate(next)
     setPage(next)
   }
@@ -151,7 +155,7 @@ const groupIntro = 'mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-
 const templateGrid = 'mt-7 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3'
 
 function TemplatesPage() {
-  const templates = useTemplateDocs(null)
+  useTemplateFonts()
   return (
     <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
       <PageLink to="home" className="flex w-fit items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
@@ -159,8 +163,8 @@ function TemplatesPage() {
       </PageLink>
       <h1 className="mt-6 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">LinkedIn banner templates</h1>
       <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pretty text-muted">
-        {TEMPLATES.length} free templates, each with placeholder text that is easy to replace and its text kept clear of your profile photo. Pick one to open it in
-        the editor, then download it at LinkedIn's{' '}
+        {TEMPLATES.length} free templates for your LinkedIn banner, which you may know as the cover photo or background photo. Each has placeholder text that is
+        easy to replace, kept clear of your profile photo. Pick one to open it in the editor, then download it at LinkedIn's{' '}
         <PageLink to="guide" className="font-medium text-fg underline decoration-black/25 underline-offset-[3px] hover:decoration-black/60">
           1584 × 396 banner size
         </PageLink>
@@ -171,6 +175,31 @@ function TemplatesPage() {
         open, and the editor shows the result on a profile preview as you work.
       </p>
 
+      {SETS.length > 0 && (
+        <section aria-labelledby="templates-sets" className="mt-14">
+          <h2 id="templates-sets" className={groupTitle}>
+            Templates by profession and style
+          </h2>
+          <p className={groupIntro}>Sets made for one field or one look, each with placeholder text that fits it. Every design opens in the editor, and those with no placeholder text can also be downloaded as they are.</p>
+          <ul className={templateGrid}>
+            {SETS.map((set) => (
+              <li key={set.slug}>
+                <PageLink to={setRoute(set.slug)} className="group block rounded-xl outline-none">
+                  <span className="block overflow-hidden rounded-[10px] shadow-[0_0_0_1px_rgb(0_0_0/0.07)] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_12px_24px_-12px_rgb(0_0_0/0.3)] group-focus-visible:shadow-[0_0_0_2px_var(--color-accent)]">
+                    <SetCover slug={set.slug} />
+                  </span>
+                  <span className="mt-2 flex items-center justify-between text-[15px] font-semibold text-fg">
+                    {set.name}
+                    <span className="text-[13px] font-medium text-muted">{templatesOf(set).length} designs</span>
+                  </span>
+                </PageLink>
+                <p className="mt-1 text-[13px] leading-relaxed text-pretty text-muted">{set.blurb}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {TEMPLATE_GROUPS.map((group) => (
         <section key={group.lead} aria-labelledby={`templates-${group.lead}`} className="mt-14">
           <h2 id={`templates-${group.lead}`} className={groupTitle}>
@@ -178,13 +207,11 @@ function TemplatesPage() {
           </h2>
           <p className={groupIntro}>{group.intro}</p>
           <ul className={templateGrid}>
-            {templates
-              .filter(({ template }) => template.lead === group.lead)
-              .map(({ template, doc }) => (
-                <li key={template.id}>
-                  <TemplateTile template={template} doc={doc} describe />
-                </li>
-              ))}
+            {GENERAL_TEMPLATES.filter((template) => template.lead === group.lead).map((template) => (
+              <li key={template.id}>
+                <TemplateTile template={template} describe download />
+              </li>
+            ))}
           </ul>
         </section>
       ))}
@@ -215,6 +242,13 @@ function TemplatesPage() {
   )
 }
 
+/** The first template of a set, as the picture on its card. */
+function SetCover({ slug }: { slug: string }) {
+  const set = setBySlug(slug)!
+  const image = imageOf(templatesOf(set)[0])
+  return <img src={image.thumb} alt="" width={BANNER.width / 2} height={BANNER.height / 2} loading="lazy" decoding="async" className="block h-auto w-full" />
+}
+
 function NotFoundPage() {
   return (
     <section className="mx-auto max-w-2xl px-4 pt-[clamp(28px,8vh,96px)] text-center sm:px-6">
@@ -238,12 +272,23 @@ const footerLink = 'transition-colors hover:text-fg'
 export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
   const scroller = useRef<HTMLDivElement>(null)
   const [page, go] = usePage(scroller, initialPage)
-  const content = {
-    home: <Home onTemplates={() => go('templates')} />,
-    templates: <TemplatesPage />,
-    guide: <BannerSizeGuide />,
-    notFound: <NotFoundPage />,
-  }[page]
+  const set = setBySlug(setOf(page) ?? '')
+  const content = set ? (
+    // Keyed, so going from one set to another starts the page afresh.
+    <SetPage key={set.slug} set={set} />
+  ) : page === 'templates' ? (
+    <TemplatesPage />
+  ) : page === 'guide' ? (
+    <BannerSizeGuide />
+  ) : page === 'ideas' ? (
+    <BannerIdeas />
+  ) : page === 'image-sizes' ? (
+    <ImageSizes />
+  ) : page === 'notFound' ? (
+    <NotFoundPage />
+  ) : (
+    <Home onTemplates={() => go('templates')} />
+  )
   return (
     <div ref={scroller} className="h-full overflow-y-auto bg-app">
       <Header />
@@ -263,6 +308,16 @@ export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
           <PageLink to="guide" className={footerLink}>
             LinkedIn banner size
           </PageLink>
+          {isLive('ideas') && (
+            <PageLink to="ideas" className={footerLink}>
+              LinkedIn banner ideas
+            </PageLink>
+          )}
+          {isLive('image-sizes') && (
+            <PageLink to="image-sizes" className={footerLink}>
+              LinkedIn image sizes
+            </PageLink>
+          )}
           <a href={REPO_URL} target="_blank" rel="noreferrer" className={`flex items-center gap-1 ${footerLink}`}>
             GitHub <ArrowUpRight className="size-3.5" />
           </a>

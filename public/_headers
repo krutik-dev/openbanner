@@ -14,6 +14,13 @@
 /favicon.svg
   Cache-Control: public, max-age=86400
 
+# The template pictures (npm run render) and the safe-zone overlay keep their
+# names when a design changes, so a day as well.
+/banners/*
+  Cache-Control: public, max-age=86400
+/linkedin-banner-safe-zone-1584x396.png
+  Cache-Control: public, max-age=86400
+
 # Every response. Nothing on the site needs to be framed by another site or to use these device features.
 /*
   X-Content-Type-Options: nosniff
