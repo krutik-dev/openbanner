@@ -25,7 +25,7 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
     title: 'Free LinkedIn banner maker with profile preview | Openbanner',
     description:
       'Design a LinkedIn banner on a preview of your own profile and see what your photo covers. Free, no sign-up, no watermark, and nothing leaves your browser.',
-    updated: '2026-12-19',
+    updated: '2027-01-01',
   },
   templates: {
     path: '/templates',
@@ -38,7 +38,7 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
     title: 'LinkedIn banner guides: sizes and templates | Openbanner',
     description:
       'Guides to making a LinkedIn banner: the exact size and what your photo covers, and templates for one profession or style, each free to open and edit.',
-    updated: '2026-12-19',
+    updated: '2027-01-01',
   },
   guide: {
     path: '/linkedin-banner-size',
@@ -47,13 +47,12 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
       'LinkedIn banner dimensions are 1584 × 396 pixels, JPG or PNG, under 8 MB. See what your profile photo covers on desktop and mobile, and where text is safe.',
     updated: '2026-12-19',
   },
-  // Not published until 'ideas' is in src/content/live.ts.
   ideas: {
     path: '/guides/linkedin-banner-ideas',
     title: 'LinkedIn banner ideas: what to put on yours, with examples',
     description:
       'LinkedIn banner ideas for any profession: what to put on your banner, what to leave off, and an example of each that you can open and edit for free.',
-    updated: '2026-12-19',
+    updated: '2027-01-01',
   },
   // Not published until 'image-sizes' is in src/content/live.ts.
   'image-sizes': {
@@ -66,7 +65,7 @@ export const PAGE_META: Record<FixedPage, PageMeta> = {
 }
 
 /** The day each guide was first published, as YYYY-MM-DD. It never changes; `updated` does. Set the unpublished ones on the day they go live. */
-export const PUBLISHED: Record<'guide' | 'ideas' | 'image-sizes', string> = { guide: '2026-12-13', ideas: '2026-12-19', 'image-sizes': '2026-12-19' }
+export const PUBLISHED: Record<'guide' | 'ideas' | 'image-sizes', string> = { guide: '2026-12-13', ideas: '2027-01-01', 'image-sizes': '2026-12-19' }
 export const GUIDE_PUBLISHED = PUBLISHED.guide
 
 export function setMeta(set: TemplateSet): PageMeta {

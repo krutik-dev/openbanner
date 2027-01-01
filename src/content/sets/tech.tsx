@@ -44,7 +44,7 @@ const set: TemplateSet = {
   description:
     'Tech LinkedIn banner templates for software engineers, data analysts, IT and AI roles. Six free designs to edit on a preview of your profile, no sign-up.',
   blurb: 'A diff, a commit history, a chart and a status page, for engineering, data, IT and AI roles.',
-  updated: '2026-12-19',
+  updated: '2027-01-01',
   introTitle: 'What makes a good tech LinkedIn banner',
   intro: (
     <>

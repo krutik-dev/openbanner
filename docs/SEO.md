@@ -19,6 +19,12 @@ Observed on the live site, `https://openbanner.krutikpatel.dev`, before the firs
 
 ## Changelog
 
+### 2027-01-01: four more guides, and links between the owner's sites
+
+- **Published:** `/guides/backgrounds`, `/guides/nursing`, `/guides/tech` and `/guides/linkedin-banner-ideas`, the next stage in `docs/CONTENT-STRATEGY.md`. The plan said one at a time, so that Search Console shows what each page did. It reports each page separately, so four at once can still be told apart, and the site has more to gain from being found than from waiting. Still unpublished: `quotes`, `open-to-work`, `cyber-security`, `professional`, `image-sizes`, `size-guide-extras`.
+- **Who made it.** The footer of every page names Krutik Patel and links to krutikpatel.dev, which now exists and links here from `/work` and `/work/openbanner`. The `Organization` in the structured data has him as its `founder`, under the same `@id` krutikpatel.dev uses (`MAKER` in `src/lib/constants.ts`). Guides are still credited to Openbanner.
+- **Repository links.** The GitHub organisation is now `krutik-dev`. The old address redirects, but `REPO_URL`, `README.md` and `CONTRIBUTING.md` use the new one.
+
 ### 2026-12-19: the app and the guides kept apart
 
 The owner's decision after seeing the first version: the app stays clean, and text written for search lives in guides. This replaces what the entry below says about addresses and links.
@@ -129,15 +135,15 @@ The differentiators (photo preview, no sign-up, open source) are reasons to choo
 
 ## Open items and review dates
 
-- [ ] **Turn on "Always Use HTTPS"** for the zone in the Cloudflare dashboard (SSL/TLS → Edge Certificates). `http://` currently serves 200. This can't be set from the repository.
+- [x] (Done: `http://` answered 301 on 2027-01-01.) **Turn on "Always Use HTTPS"** for the zone in the Cloudflare dashboard (SSL/TLS → Edge Certificates). `http://` currently serves 200. This can't be set from the repository.
 - [ ] **Search Console: finish the setup.** Google Search Console is connected and the sitemap is submitted and read (owner, 2026-12-19). Still to do: ask for indexing of the three pages with URL Inspection after each deploy that changes a title, and add Bing Webmaster Tools (it can import the site from Search Console).
 - [ ] **Validate after deploy:** run the guide and home page through the Rich Results Test, the home page through the Schema Markup Validator (site names aren't in the Rich Results Test), and the home URL through LinkedIn's Post Inspector to refresh any cached preview.
 - [ ] **Recheck indexing on 2027-01-10, 2027-02-07 and 2027-03-07** (about 4, 8 and 12 weeks after deploy): indexed pages, and impressions and clicks for "linkedin banner size" and "linkedin banner maker". Check Google's data-anomalies page before trusting a trend.
 - [ ] **Review the guide by 2027-06-13**, or sooner if LinkedIn changes its profile layout or the cover image spec. If `AVATAR` in `src/lib/constants.ts` changes, update `updated` for the guide in `src/lib/seo.ts`. `updated` is typed by hand for every page: change it whenever a page's content changes in a way a reader would notice.
 - [ ] **Cloudflare injects `agent:*` meta tags** (its AI Search "search for agents" feature) into every page. This is a zone setting. On 2026-12-19 the endpoint they point to, `/.well-known/search`, returned "No results found" for every query, while the tags tell AI agents to use it instead of reading the pages. Turn the feature off, or index the three pages and check a query returns the guide.
 - [ ] **Turn on HSTS** in Cloudflare (same panel as Always Use HTTPS) once the redirect is confirmed.
-- [ ] **Fill in the GitHub repository's description, website and topics.** All three were empty on 2026-12-19. `gh repo edit krutik-patel-dev/openbanner --description "Free, open-source LinkedIn banner maker that lets you design on a preview of your own profile. No account. MIT." --homepage "https://openbanner.krutikpatel.dev" --add-topic linkedin,linkedin-banner,banner-maker,open-source,react,vite,typescript`
-- [ ] **First links.** A Product Hunt launch is planned (owner, 2026-12-19). Deploy any pending title changes first, so the first visitors and crawlers see the final pages. `krutikpatel.dev` has no DNS record, so nothing there links to this subdomain. A page on it, or a link from wherever your own site lives, is the cheapest first link. Another product called OpenBanner (openbanner.co, for Twitter banners) exists, so write "Openbanner, a LinkedIn banner maker" at first mention.
+- [ ] **Fill in the GitHub repository's description, website and topics.** All three were empty on 2026-12-19. `gh repo edit krutik-dev/openbanner --description "Free, open-source LinkedIn banner maker that lets you design on a preview of your own profile. No account. MIT." --homepage "https://openbanner.krutikpatel.dev" --add-topic linkedin,linkedin-banner,banner-maker,open-source,react,vite,typescript`
+- [ ] **First links.** A Product Hunt launch is planned (owner, 2026-12-19). Deploy any pending title changes first, so the first visitors and crawlers see the final pages. `krutikpatel.dev` is live and links here (2027-01-01). Another product called OpenBanner (openbanner.co, for Twitter banners) exists, so write "Openbanner, a LinkedIn banner maker" at first mention.
 - [ ] **Say how the photo positions were measured** (devices, date) in the guide. Other guides publish conflicting numbers; the method is what makes these worth citing.
 - [ ] **Privacy wording.** The site says "no third-party requests". The pages make none, but Cloudflare's Network Error Logging header lets a browser report failed connections to `a.nel.cloudflare.com`. Turn that off for the zone or narrow the wording.
 - [ ] **Publish the written pages one at a time** (`src/content/live.ts`; the order and the checks are in `docs/CONTENT-STRATEGY.md`). On the day a page goes live, set its `updated` date (and for a guide, its date in `PUBLISHED` in `src/lib/seo.ts`), deploy, and ask for indexing in Search Console.

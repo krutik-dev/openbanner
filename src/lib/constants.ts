@@ -3,7 +3,13 @@ import type { Device } from './types'
 export const APP_NAME = 'Openbanner'
 
 /** The public source repository. */
-export const REPO_URL = 'https://github.com/krutik-patel-dev/openbanner'
+export const REPO_URL = 'https://github.com/krutik-dev/openbanner'
+
+/**
+ * Who made it. `id` is how krutikpatel.dev names the person in its own structured
+ * data, so search engines read the two sites as one person's work.
+ */
+export const MAKER = { name: 'Krutik Patel', url: 'https://krutikpatel.dev/', id: 'https://krutikpatel.dev/#person' } as const
 
 /** LinkedIn's own page for the cover image specification. */
 export const LINKEDIN_SPEC_URL = 'https://www.linkedin.com/help/linkedin/answer/a568217/add-or-change-the-background-photo-on-your-profile'

@@ -2,9 +2,9 @@
 
 Written 2026-12-19 from measured keyword volumes and live Google results. It says which pages to build, in what order, and how to tell whether each one worked. `docs/SEO.md` is the log of what has been done; this is the plan for what comes next. Update it when Search Console data contradicts it.
 
-## Status on 2026-12-19: written, one page published
+## Status on 2027-01-01: written, five pages published
 
-Everything in "The pages" below is written and tested, apart from the business-function sets listed as "Later". `/guides/minimalist` is published; the rest is not. The three pieces of app work under "What has to be built first" are done.
+Everything in "The pages" below is written and tested, apart from the business-function sets listed as "Later". `/guides/minimalist` has been published since 2026-12-19, and `backgrounds`, `nursing`, `tech` and `ideas` since 2027-01-01; the rest is not. The three pieces of app work under "What has to be built first" are done.
 
 **The app and the guides are kept apart** (the owner's decision, 2026-12-19). The home page, `/templates` and the editor are the app: pictures and controls, with as few words as they can do with, and nothing added to them for search. Everything written to be read is a guide: listed at `/guides`, living under it, and free to be as long as it needs. A template set is both. Its templates are in the app from the day they are written (all 67 are on `/templates` and in the editor), and its words and its own gallery are a guide at `/guides/<set>`. A guide has to look like part of a design tool too: designs first, text set well. Where this document says "set page", read "the set's guide".
 

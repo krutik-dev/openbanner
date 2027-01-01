@@ -75,7 +75,7 @@ const set: TemplateSet = {
   description:
     'Nursing LinkedIn banner templates for nurses, pharmacists and other healthcare roles: six free designs to edit on a preview of your profile, no sign-up.',
   blurb: 'Six calm designs for nurses and other healthcare workers, with room for your specialty and credentials.',
-  updated: '2026-12-19',
+  updated: '2027-01-01',
   introTitle: 'What to put on a nursing LinkedIn banner',
   intro: (
     <>

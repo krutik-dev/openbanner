@@ -16,7 +16,7 @@
  * The order of the template sets here is the order their guides are listed on /guides.
  * To see the unpublished pages while working on them: `npm run dev:all`.
  */
-export const LIVE: readonly string[] = ['minimalist']
+export const LIVE: readonly string[] = ['minimalist', 'backgrounds', 'nursing', 'tech', 'ideas']
 
 const PREVIEW_ALL = import.meta.env.VITE_PREVIEW === 'all'
 

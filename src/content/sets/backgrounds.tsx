@@ -94,7 +94,7 @@ const set: TemplateSet = {
   description:
     'Free LinkedIn banner backgrounds in black, blue, abstract and light designs. Download one at 1584 × 396 ready to upload, or open it to add your own text.',
   blurb: 'Ten finished backgrounds with no text: download one as it is, or open it to add your own.',
-  updated: '2026-12-19',
+  updated: '2027-01-01',
   introTitle: 'Choosing a LinkedIn banner background',
   intro: (
     <>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
-import { REPO_URL } from '@/lib/constants'
+import { MAKER, REPO_URL } from '@/lib/constants'
 import { isModifiedClick, navigate, routeOf, setOf } from '@/lib/route'
 import { metaOf, type IndexablePage } from '@/lib/seo'
 import { ALL_SETS, setBySlug, TEMPLATES } from '@/lib/sets'
@@ -280,7 +280,13 @@ export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
       <footer className="mx-auto mt-28 flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-black/[0.07] px-4 py-8 text-sm text-subtle sm:px-6">
         <span className="flex items-center gap-3">
           <Logo className="text-[14px] text-fg" />
-          <span>Free and open source. Not affiliated with LinkedIn.</span>
+          <span>
+            Free and open source, by{' '}
+            <a href={MAKER.url} className="underline decoration-black/20 underline-offset-[3px] transition-colors hover:text-fg">
+              {MAKER.name}
+            </a>
+            . Not affiliated with LinkedIn.
+          </span>
         </span>
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <PageLink to="home" className={footerLink}>

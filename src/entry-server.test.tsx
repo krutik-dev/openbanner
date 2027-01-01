@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isLive } from './content/live'
 import { render } from './entry-server'
-import { LINKEDIN_PAGE_SPEC_URL, REPO_URL } from './lib/constants'
+import { LINKEDIN_PAGE_SPEC_URL, MAKER, REPO_URL } from './lib/constants'
 import { ALL_SETS, headingOf, imageOf, SETS, TEMPLATES, templatesOf } from './lib/sets'
 import { GENERAL_TEMPLATES, TEMPLATE_GROUPS } from './lib/templates'
 
@@ -36,6 +36,10 @@ describe('the home page as prerendered HTML', () => {
 
   it('links to the repository', () => {
     expect(html).toContain(`href="${REPO_URL}"`)
+  })
+
+  it('links to the site of the person who made it, with a link search engines follow', () => {
+    expect(html).toMatch(new RegExp(`<a href="${MAKER.url}"(?![^>]*nofollow)[^>]*>${MAKER.name}</a>`))
   })
 
   it('uses the other names people search for a banner by', () => {

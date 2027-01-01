@@ -1,4 +1,4 @@
-import { APP_NAME, BANNER, LINKEDIN_SPEC_URL, REPO_URL } from './constants'
+import { APP_NAME, BANNER, LINKEDIN_SPEC_URL, MAKER, REPO_URL } from './constants'
 import { setOf } from './route'
 import { metaOf, PAGE_META, PUBLISHED, setMeta, type IndexablePage } from './seo'
 import { headingOf, imageOf, setBySlug, TEMPLATES, templatesOf, type TemplateSet } from './sets'
@@ -25,6 +25,7 @@ const organization = (siteUrl: string) => ({
   '@id': ids(siteUrl).organization,
   name: APP_NAME,
   url: `${siteUrl}/`,
+  founder: { '@type': 'Person', '@id': MAKER.id, name: MAKER.name, url: MAKER.url },
 })
 
 export function homeStructuredData(siteUrl: string) {
